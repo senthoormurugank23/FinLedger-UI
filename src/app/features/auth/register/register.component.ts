@@ -9,8 +9,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
-import { AuthService } from '../../../core/services/auth.service';
 import { extractApiError } from '../../../core/models/api-result.model';
+import { AuthService } from '../../../core/services/auth.service';
+import { passwordMatchValidator } from '../../../core/validators/password-match.validator';
 
 interface CountryOption {
   code: string;
@@ -93,10 +94,26 @@ const COUNTRIES: CountryOption[] = [
               <input matInput type="email" formControlName="email" placeholder="admin@company.com" />
             </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Password (min 6 chars)</mat-label>
-              <input matInput type="password" formControlName="password" />
-            </mat-form-field>
+            <div class="two-col">
+              <mat-form-field appearance="outline">
+                <mat-label>Password (min 6 chars)</mat-label>
+                <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" />
+                <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())">
+                  <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Confirm Password</mat-label>
+                <input matInput [type]="hideConfirm() ? 'password' : 'text'" formControlName="confirmPassword" />
+                <button mat-icon-button matSuffix type="button" (click)="hideConfirm.set(!hideConfirm())">
+                  <mat-icon>{{ hideConfirm() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+              </mat-form-field>
+            </div>
+            @if (form.hasError('passwordMismatch') && form.controls.confirmPassword.touched) {
+              <div class="field-error">Passwords do not match.</div>
+            }
 
             <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || loading()" class="submit-btn">
               @if (loading()) {
@@ -117,12 +134,13 @@ const COUNTRIES: CountryOption[] = [
   `,
   styles: [`
     .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 100%); }
-    .auth-card { width: 100%; max-width: 500px; padding: 12px; }
+    .auth-card { width: 100%; max-width: 520px; padding: 12px; }
     .auth-form { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
     .submit-btn { height: 44px; font-size: 15px; }
     .error-banner { background: #fee2e2; color: #b91c1c; padding: 10px 12px; border-radius: 6px; margin-top: 12px; font-size: 13px; }
+    .field-error { color: #b91c1c; font-size: 12px; margin: -6px 0 4px 4px; }
     .footer-text { font-size: 13px; color: #64748b; margin-right: 4px; }
   `],
 })
@@ -134,16 +152,22 @@ export class RegisterComponent {
   readonly countries = COUNTRIES;
   readonly loading = signal(false);
   readonly errorMessage = signal('');
+  readonly hidePassword = signal(true);
+  readonly hideConfirm = signal(true);
 
-  readonly form = this.fb.nonNullable.group({
-    companyName: ['', [Validators.required]],
-    countryCode: ['IN', [Validators.required]],
-    defaultCurrency: ['INR', [Validators.required]],
-    firstName: ['', [Validators.required]],
-    lastName: ['', [Validators.required]],
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
-  });
+  readonly form = this.fb.nonNullable.group(
+    {
+      companyName: ['', [Validators.required]],
+      countryCode: ['IN', [Validators.required]],
+      defaultCurrency: ['INR', [Validators.required]],
+      firstName: ['', [Validators.required]],
+      lastName: ['', [Validators.required]],
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(6)]],
+      confirmPassword: ['', [Validators.required]],
+    },
+    { validators: passwordMatchValidator }
+  );
 
   // Update default currency automatically when country changes
   onCountryChange(code: string): void {
@@ -158,7 +182,8 @@ export class RegisterComponent {
     this.loading.set(true);
     this.errorMessage.set('');
 
-    this.auth.registerTenant(this.form.getRawValue()).subscribe({
+    const { companyName, countryCode, defaultCurrency, firstName, lastName, email, password } = this.form.getRawValue();
+    this.auth.registerTenant({ companyName, countryCode, defaultCurrency, firstName, lastName, email, password }).subscribe({
       next: (res) => {
         if (res.isSuccess) {
           this.router.navigate(['/dashboard']);

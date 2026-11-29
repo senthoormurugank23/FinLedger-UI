@@ -4,11 +4,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { extractApiError } from '../../core/models/api-result.model';
 import { RoleDto, UserDto } from '../../core/models/user.models';
 import { UserService } from '../../core/services/user.service';
-import { extractApiError } from '../../core/models/api-result.model';
+import { passwordMatchValidator } from '../../core/validators/password-match.validator';
 
 @Component({
   selector: 'app-create-user-dialog',
@@ -20,6 +22,7 @@ import { extractApiError } from '../../core/models/api-result.model';
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
+    MatIconModule,
   ],
   template: `
     <h2 mat-dialog-title>Add Team Member</h2>
@@ -44,9 +47,23 @@ import { extractApiError } from '../../core/models/api-result.model';
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Temporary Password</mat-label>
-          <input matInput type="password" formControlName="password" />
+          <mat-label>Password (min 6 chars)</mat-label>
+          <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" />
+          <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())">
+            <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
         </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Confirm Password</mat-label>
+          <input matInput [type]="hideConfirm() ? 'password' : 'text'" formControlName="confirmPassword" />
+          <button mat-icon-button matSuffix type="button" (click)="hideConfirm.set(!hideConfirm())">
+            <mat-icon>{{ hideConfirm() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </mat-form-field>
+        @if (form.hasError('passwordMismatch') && form.controls.confirmPassword.touched) {
+          <div class="field-error">Passwords do not match.</div>
+        }
 
         <mat-form-field appearance="outline">
           <mat-label>Role</mat-label>
@@ -69,6 +86,7 @@ import { extractApiError } from '../../core/models/api-result.model';
   styles: [`
     .dialog-form { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; min-width: 280px; }
     .error-banner { background: #fee2e2; color: #b91c1c; padding: 8px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 13px; }
+    .field-error { color: #b91c1c; font-size: 12px; margin: -6px 0 4px 4px; }
   `],
 })
 export class CreateUserDialogComponent {
@@ -79,14 +97,20 @@ export class CreateUserDialogComponent {
 
   readonly saving = signal(false);
   readonly error = signal('');
+  readonly hidePassword = signal(true);
+  readonly hideConfirm = signal(true);
 
-  readonly form = this.fb.nonNullable.group({
-    firstName: ['', [Validators.required]],
-    lastName: ['', [Validators.required]],
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
-    roleId: [this.roles[this.roles.length - 1]?.id ?? 0, [Validators.required]],
-  });
+  readonly form = this.fb.nonNullable.group(
+    {
+      firstName: ['', [Validators.required]],
+      lastName: ['', [Validators.required]],
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(6)]],
+      confirmPassword: ['', [Validators.required]],
+      roleId: [this.roles[this.roles.length - 1]?.id ?? 0, [Validators.required]],
+    },
+    { validators: passwordMatchValidator }
+  );
 
   // Create user via API and close dialog with created record
   save(): void {
@@ -94,7 +118,8 @@ export class CreateUserDialogComponent {
     this.saving.set(true);
     this.error.set('');
 
-    this.userService.createUser(this.form.getRawValue()).subscribe({
+    const { firstName, lastName, email, password, roleId } = this.form.getRawValue();
+    this.userService.createUser({ firstName, lastName, email, password, roleId }).subscribe({
       next: (res) => {
         if (res.isSuccess && res.value) {
           this.dialogRef.close(res.value);

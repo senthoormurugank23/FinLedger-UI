@@ -1,3 +1,4 @@
+import { CurrencyPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
@@ -17,7 +18,7 @@ import { CategoryDialogComponent } from './category-dialog.component';
 @Component({
   selector: 'app-categories',
   standalone: true,
-  imports: [MatCardModule, MatTableModule, MatButtonModule, MatIconModule, MatSlideToggleModule, MatDialogModule, MatSnackBarModule],
+  imports: [CurrencyPipe, MatCardModule, MatTableModule, MatButtonModule, MatIconModule, MatSlideToggleModule, MatDialogModule, MatSnackBarModule],
   template: `
     <div class="page-header">
       <h2>Expense Categories</h2>
@@ -40,6 +41,11 @@ import { CategoryDialogComponent } from './category-dialog.component';
           <ng-container matColumnDef="description">
             <th mat-header-cell *matHeaderCellDef>Description</th>
             <td mat-cell *matCellDef="let c">{{ c.description || '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="maxAmount">
+            <th mat-header-cell *matHeaderCellDef>Max Limit</th>
+            <td mat-cell *matCellDef="let c">{{ c.maxAmount ? (c.maxAmount | currency: currency()) : 'No limit' }}</td>
           </ng-container>
 
           <ng-container matColumnDef="status">
@@ -104,8 +110,9 @@ export class CategoriesComponent implements OnInit {
   private readonly snackBar = inject(MatSnackBar);
 
   readonly StatusType = StatusType;
+  readonly currency = this.auth.currency;
   readonly canEdit = this.auth.hasControl('CATEGORIES', 'EDIT');
-  readonly columns = ['name', 'description', 'status', 'actions'];
+  readonly columns = ['name', 'description', 'maxAmount', 'status', 'actions'];
   readonly categories = signal<CategoryDto[]>([]);
 
   ngOnInit(): void {

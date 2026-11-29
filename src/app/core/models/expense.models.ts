@@ -13,12 +13,14 @@ export interface CategoryDto {
   id: number;
   name: string;
   description: string | null;
+  maxAmount: number | null;
   statusType: StatusType;
 }
 
 export interface SaveCategoryRequest {
   name: string;
   description: string | null;
+  maxAmount: number | null;
 }
 
 export interface ApprovalPolicyDto {
@@ -51,5 +53,6 @@ export interface ExpenseDto {
   receiptFileName: string | null;
   hasReceipt: boolean;
   rejectionReason: string | null;
+  overLimitReason: string | null;
   creationTs: string;
 }

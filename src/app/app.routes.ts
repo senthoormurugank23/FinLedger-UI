@@ -1,29 +1,48 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/guards/auth.guard';
-import { LoginComponent } from './features/auth/login/login.component';
-import { RegisterComponent } from './features/auth/register/register.component';
-import { CategoriesComponent } from './features/categories/categories.component';
-import { DashboardComponent } from './features/dashboard/dashboard.component';
-import { ExpensesComponent } from './features/expenses/expenses.component';
 import { ShellComponent } from './features/layout/shell.component';
-import { PoliciesComponent } from './features/policies/policies.component';
-import { ComingSoonComponent } from './features/shared/coming-soon.component';
-import { UsersComponent } from './features/users/users.component';
 
 export const routes: Routes = [
-  { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
-  { path: 'register', component: RegisterComponent, canActivate: [guestGuard] },
+  {
+    path: 'login',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/login/login.component').then((m) => m.LoginComponent),
+  },
+  {
+    path: 'register',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/register/register.component').then((m) => m.RegisterComponent),
+  },
   {
     path: '',
     component: ShellComponent,
     canActivate: [authGuard],
     children: [
-      { path: 'dashboard', component: DashboardComponent },
-      { path: 'users', component: UsersComponent },
-      { path: 'expenses', component: ExpensesComponent },
-      { path: 'policies', component: PoliciesComponent },
-      { path: 'categories', component: CategoriesComponent },
-      { path: 'approvals', component: ComingSoonComponent, data: { title: 'Approvals Queue (Phase 4)' } },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+      },
+      {
+        path: 'users',
+        loadComponent: () => import('./features/users/users.component').then((m) => m.UsersComponent),
+      },
+      {
+        path: 'expenses',
+        loadComponent: () => import('./features/expenses/expenses.component').then((m) => m.ExpensesComponent),
+      },
+      {
+        path: 'policies',
+        loadComponent: () => import('./features/policies/policies.component').then((m) => m.PoliciesComponent),
+      },
+      {
+        path: 'categories',
+        loadComponent: () => import('./features/categories/categories.component').then((m) => m.CategoriesComponent),
+      },
+      {
+        path: 'approvals',
+        loadComponent: () => import('./features/shared/coming-soon.component').then((m) => m.ComingSoonComponent),
+        data: { title: 'Approvals Queue (Phase 4)' },
+      },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ],
   },

@@ -1,8 +1,12 @@
-import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -20,12 +24,15 @@ export interface ExpenseDialogData {
 @Component({
   selector: 'app-expense-dialog',
   standalone: true,
+  providers: [provideNativeDateAdapter()],
   imports: [
+    CurrencyPipe,
     ReactiveFormsModule,
     MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    MatDatepickerModule,
     MatButtonModule,
     MatIconModule,
   ],
@@ -57,6 +64,17 @@ export interface ExpenseDialogData {
           </mat-form-field>
         </div>
 
+        @if (selectedCategory(); as cat) {
+          <div class="limit-info">
+            <mat-icon>info</mat-icon>
+            @if (cat.maxAmount !== null && cat.maxAmount !== undefined) {
+              <span>Category Max Limit: <strong>{{ cat.maxAmount | currency: currency() }}</strong></span>
+            } @else {
+              <span>Category Max Limit: <strong>No limit set</strong> (set in Categories)</span>
+            }
+          </div>
+        }
+
         <div class="two-col">
           <mat-form-field appearance="outline">
             <mat-label>Amount ({{ currency() }})</mat-label>
@@ -65,9 +83,21 @@ export interface ExpenseDialogData {
 
           <mat-form-field appearance="outline">
             <mat-label>Expense Date</mat-label>
-            <input matInput type="date" formControlName="expenseDate" />
+            <input matInput [matDatepicker]="picker" [max]="maxDate" formControlName="expenseDate" />
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
           </mat-form-field>
         </div>
+
+        @if (isOverLimit()) {
+          <div class="over-limit-banner">
+            Amount exceeds category limit. Please provide a valid justification (min 10 chars)—Manager may approve or escalate to Finance.
+          </div>
+          <mat-form-field appearance="outline">
+            <mat-label>Reason for Exceeding Limit *</mat-label>
+            <textarea matInput formControlName="overLimitReason" rows="2" placeholder="Explain why this expense exceeds the category limit"></textarea>
+          </mat-form-field>
+        }
 
         <mat-form-field appearance="outline">
           <mat-label>Description</mat-label>
@@ -86,10 +116,10 @@ export interface ExpenseDialogData {
 
     <mat-dialog-actions align="end" class="actions-wrap">
       <button mat-button mat-dialog-close>Cancel</button>
-      <button mat-stroked-button color="primary" [disabled]="form.invalid || saving()" (click)="save(false)">
+      <button mat-stroked-button color="primary" [disabled]="!canSave() || saving()" (click)="save(false)">
         Save Draft
       </button>
-      <button mat-flat-button color="primary" [disabled]="form.invalid || saving()" (click)="save(true)">
+      <button mat-flat-button color="primary" [disabled]="!canSave() || saving()" (click)="save(true)">
         Submit
       </button>
     </mat-dialog-actions>
@@ -98,6 +128,9 @@ export interface ExpenseDialogData {
     .dialog-form { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+    .limit-info { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #0369a1; background: #e0f2fe; padding: 6px 10px; border-radius: 6px; }
+    .limit-info mat-icon { font-size: 18px; width: 18px; height: 18px; }
+    .over-limit-banner { background: #fef3c7; color: #92400e; padding: 8px 10px; border-radius: 6px; font-size: 12px; }
     .file-row { margin-top: 4px; }
     .actions-wrap { flex-wrap: wrap; gap: 8px; }
     .error-banner { background: #fee2e2; color: #b91c1c; padding: 8px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 13px; }
@@ -110,6 +143,7 @@ export class ExpenseDialogComponent {
   private readonly dialogRef = inject(MatDialogRef<ExpenseDialogComponent, ExpenseDto>);
   readonly data = inject<ExpenseDialogData>(MAT_DIALOG_DATA);
 
+  readonly maxDate = new Date();
   readonly currency = this.auth.currency;
   readonly saving = signal(false);
   readonly error = signal('');
@@ -121,11 +155,33 @@ export class ExpenseDialogComponent {
     categoryId: [this.data.existing?.categoryId ?? (this.data.categories[0]?.id ?? 0), [Validators.required, Validators.min(1)]],
     amount: [this.data.existing?.amount ?? 0, [Validators.required, Validators.min(0.01)]],
     expenseDate: [
-      this.data.existing ? this.data.existing.expenseDate.slice(0, 10) : new Date().toISOString().slice(0, 10),
+      this.data.existing ? new Date(this.data.existing.expenseDate) : new Date(),
       [Validators.required],
     ],
+    overLimitReason: [this.data.existing?.overLimitReason ?? ''],
     description: [this.data.existing?.description ?? ''],
   });
+
+  private readonly formValues = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
+
+  readonly selectedCategory = computed(() => {
+    const catId = this.formValues().categoryId ?? this.form.controls.categoryId.value;
+    return this.data.categories.find((c) => c.id === catId) ?? null;
+  });
+
+  readonly isOverLimit = computed(() => {
+    const max = this.selectedCategory()?.maxAmount;
+    const amount = Number(this.formValues().amount ?? 0);
+    return max !== null && max !== undefined && amount > Number(max);
+  });
+
+  canSave(): boolean {
+    if (this.form.invalid) return false;
+    if (this.isOverLimit()) {
+      return (this.form.controls.overLimitReason.value?.trim().length ?? 0) >= 10;
+    }
+    return true;
+  }
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -134,7 +190,7 @@ export class ExpenseDialogComponent {
 
   // Build multipart FormData and save as Draft or Submit immediately
   save(submitNow: boolean): void {
-    if (this.form.invalid) return;
+    if (!this.canSave()) return;
     this.saving.set(true);
     this.error.set('');
 
@@ -144,7 +200,8 @@ export class ExpenseDialogComponent {
     formData.append('merchant', raw.merchant);
     formData.append('categoryId', raw.categoryId.toString());
     formData.append('amount', raw.amount.toString());
-    formData.append('expenseDate', raw.expenseDate);
+    formData.append('expenseDate', this.formatLocalDate(raw.expenseDate));
+    formData.append('overLimitReason', raw.overLimitReason);
     formData.append('description', raw.description);
     formData.append('submitNow', submitNow.toString());
 
@@ -171,5 +228,12 @@ export class ExpenseDialogComponent {
         this.saving.set(false);
       },
     });
+  }
+
+  private formatLocalDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 }

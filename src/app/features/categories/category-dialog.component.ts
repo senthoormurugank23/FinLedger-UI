@@ -7,6 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { extractApiError } from '../../core/models/api-result.model';
 import { CategoryDto } from '../../core/models/expense.models';
+import { AuthService } from '../../core/services/auth.service';
 import { CategoryService } from '../../core/services/category.service';
 
 @Component({
@@ -23,6 +24,11 @@ import { CategoryService } from '../../core/services/category.service';
         <mat-form-field appearance="outline">
           <mat-label>Category Name</mat-label>
           <input matInput formControlName="name" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Max Limit ({{ currency() }}, optional)</mat-label>
+          <input matInput type="number" formControlName="maxAmount" placeholder="Leave empty for no limit" />
         </mat-form-field>
 
         <mat-form-field appearance="outline">
@@ -44,15 +50,18 @@ import { CategoryService } from '../../core/services/category.service';
 export class CategoryDialogComponent {
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(CategoryService);
+  private readonly auth = inject(AuthService);
   private readonly dialogRef = inject(MatDialogRef<CategoryDialogComponent, CategoryDto>);
   readonly existing = inject<CategoryDto | null>(MAT_DIALOG_DATA);
 
+  readonly currency = this.auth.currency;
   readonly saving = signal(false);
   readonly error = signal('');
 
-  readonly form = this.fb.nonNullable.group({
-    name: [this.existing?.name ?? '', [Validators.required]],
-    description: [this.existing?.description ?? ''],
+  readonly form = this.fb.group({
+    name: this.fb.nonNullable.control(this.existing?.name ?? '', [Validators.required]),
+    maxAmount: this.fb.control<number | null>(this.existing?.maxAmount ?? null, [Validators.min(0.01)]),
+    description: this.fb.nonNullable.control(this.existing?.description ?? ''),
   });
 
   save(): void {
@@ -61,7 +70,11 @@ export class CategoryDialogComponent {
     this.error.set('');
 
     const raw = this.form.getRawValue();
-    const payload = { name: raw.name, description: raw.description || null };
+    const payload = {
+      name: raw.name,
+      maxAmount: raw.maxAmount,
+      description: raw.description || null,
+    };
     const req$ = this.existing ? this.service.update(this.existing.id, payload) : this.service.create(payload);
 
     req$.subscribe({
