@@ -12,6 +12,7 @@ import { CategoryDto, ExpenseDto, ExpenseStatus } from '../../core/models/expens
 import { CategoryService } from '../../core/services/category.service';
 import { ExpenseService } from '../../core/services/expense.service';
 import { ExpenseDialogComponent, ExpenseDialogData } from './expense-dialog.component';
+import { AuditTimelineDialogComponent, AuditTimelineDialogData } from '../shared/audit-timeline-dialog.component';
 
 @Component({
   selector: 'app-expenses',
@@ -63,6 +64,7 @@ import { ExpenseDialogComponent, ExpenseDialogData } from './expense-dialog.comp
               @if (e.hasReceipt) {
                 <button mat-icon-button (click)="viewReceipt(e)" title="View Receipt"><mat-icon>receipt</mat-icon></button>
               }
+              <button mat-icon-button (click)="viewTimeline(e)" title="Audit Timeline"><mat-icon>history</mat-icon></button>
               @if (canEdit(e)) {
                 <button mat-icon-button (click)="openDialog(e)" title="Edit"><mat-icon>edit</mat-icon></button>
                 <button mat-icon-button color="primary" (click)="submitExpense(e)" title="Submit"><mat-icon>send</mat-icon></button>
@@ -95,6 +97,7 @@ import { ExpenseDialogComponent, ExpenseDialogData } from './expense-dialog.comp
               @if (e.hasReceipt) {
                 <button mat-icon-button (click)="viewReceipt(e)"><mat-icon>receipt</mat-icon></button>
               }
+              <button mat-icon-button (click)="viewTimeline(e)"><mat-icon>history</mat-icon></button>
               @if (canEdit(e)) {
                 <button mat-icon-button (click)="openDialog(e)"><mat-icon>edit</mat-icon></button>
                 <button mat-icon-button color="primary" (click)="submitExpense(e)"><mat-icon>send</mat-icon></button>
@@ -211,6 +214,14 @@ export class ExpensesComponent implements OnInit {
         window.open(url, '_blank');
       },
       error: () => this.snackBar.open('Unable to load receipt.', 'Close', { duration: 3000 }),
+    });
+  }
+
+  viewTimeline(e: ExpenseDto): void {
+    this.dialog.open<AuditTimelineDialogComponent, AuditTimelineDialogData>(AuditTimelineDialogComponent, {
+      data: { expenseId: e.id, title: e.title },
+      width: '480px',
+      maxWidth: '95vw',
     });
   }
 }

@@ -40,8 +40,7 @@ export const routes: Routes = [
       },
       {
         path: 'approvals',
-        loadComponent: () => import('./features/shared/coming-soon.component').then((m) => m.ComingSoonComponent),
-        data: { title: 'Approvals Queue (Phase 4)' },
+        loadComponent: () => import('./features/approvals/approvals.component').then((m) => m.ApprovalsComponent),
       },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ],
