@@ -2,8 +2,11 @@ import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/guards/auth.guard';
 import { LoginComponent } from './features/auth/login/login.component';
 import { RegisterComponent } from './features/auth/register/register.component';
+import { CategoriesComponent } from './features/categories/categories.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
+import { ExpensesComponent } from './features/expenses/expenses.component';
 import { ShellComponent } from './features/layout/shell.component';
+import { PoliciesComponent } from './features/policies/policies.component';
 import { ComingSoonComponent } from './features/shared/coming-soon.component';
 import { UsersComponent } from './features/users/users.component';
 
@@ -17,10 +20,10 @@ export const routes: Routes = [
     children: [
       { path: 'dashboard', component: DashboardComponent },
       { path: 'users', component: UsersComponent },
-      { path: 'expenses', component: ComingSoonComponent, data: { title: 'My Expenses (Phase 3)' } },
+      { path: 'expenses', component: ExpensesComponent },
+      { path: 'policies', component: PoliciesComponent },
+      { path: 'categories', component: CategoriesComponent },
       { path: 'approvals', component: ComingSoonComponent, data: { title: 'Approvals Queue (Phase 4)' } },
-      { path: 'policies', component: ComingSoonComponent, data: { title: 'Approval Policies (Phase 3)' } },
-      { path: 'categories', component: ComingSoonComponent, data: { title: 'Expense Categories (Phase 3)' } },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ],
   },
