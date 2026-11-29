@@ -5,5 +5,5 @@ export interface Environment {
 
 export const environment: Environment = {
   production: false,
-  apiUrl: 'https://localhost:7115/api',
+  apiUrl: 'https://localhost:5005/api',
 };
