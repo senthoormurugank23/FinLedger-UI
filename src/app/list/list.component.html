@@ -1,0 +1,11 @@
+<p>list works!</p>
+
+@if(person.length > 0){
+  <ul>
+    @for (i of person; track i) {
+      <li>{{ i }}</li>
+    }
+  </ul>
+} @else{
+  <p>No person available</p>
+}
