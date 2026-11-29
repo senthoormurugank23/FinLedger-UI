@@ -3,6 +3,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { ApiResult } from '../models/api-result.model';
 import { AuthResponse, LoginRequest, RegisterTenantRequest } from '../models/auth.models';
 
 const STORAGE_KEY = 'finledger_auth';
@@ -18,17 +19,17 @@ export class AuthService {
   readonly currency = computed(() => this._currentUser()?.currency ?? 'INR');
 
   // Register a new company tenant and store returned JWT session
-  registerTenant(payload: RegisterTenantRequest): Observable<AuthResponse> {
+  registerTenant(payload: RegisterTenantRequest): Observable<ApiResult<AuthResponse>> {
     return this.http
-      .post<AuthResponse>(`${environment.apiUrl}/auth/register-tenant`, payload)
-      .pipe(tap((res) => this.setSession(res)));
+      .post<ApiResult<AuthResponse>>(`${environment.apiUrl}/auth/register-tenant`, payload)
+      .pipe(tap((res) => res.isSuccess && res.value && this.setSession(res.value)));
   }
 
   // Authenticate user credentials and store returned JWT session
-  login(payload: LoginRequest): Observable<AuthResponse> {
+  login(payload: LoginRequest): Observable<ApiResult<AuthResponse>> {
     return this.http
-      .post<AuthResponse>(`${environment.apiUrl}/auth/login`, payload)
-      .pipe(tap((res) => this.setSession(res)));
+      .post<ApiResult<AuthResponse>>(`${environment.apiUrl}/auth/login`, payload)
+      .pipe(tap((res) => res.isSuccess && res.value && this.setSession(res.value)));
   }
 
   // Check whether current user's role grants a specific control on a page

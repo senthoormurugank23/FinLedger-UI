@@ -8,6 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { RoleDto, UserDto } from '../../core/models/user.models';
 import { UserService } from '../../core/services/user.service';
+import { extractApiError } from '../../core/models/api-result.model';
 
 @Component({
   selector: 'app-create-user-dialog',
@@ -94,9 +95,16 @@ export class CreateUserDialogComponent {
     this.error.set('');
 
     this.userService.createUser(this.form.getRawValue()).subscribe({
-      next: (user) => this.dialogRef.close(user),
+      next: (res) => {
+        if (res.isSuccess && res.value) {
+          this.dialogRef.close(res.value);
+        } else {
+          this.error.set(res.failures[0] ?? 'Could not create user.');
+          this.saving.set(false);
+        }
+      },
       error: (err: HttpErrorResponse) => {
-        this.error.set(err.error?.detail ?? 'Could not create user.');
+        this.error.set(extractApiError(err, 'Could not create user.'));
         this.saving.set(false);
       },
     });

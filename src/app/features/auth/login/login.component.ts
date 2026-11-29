@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthService } from '../../../core/services/auth.service';
+import { extractApiError } from '../../../core/models/api-result.model';
 
 @Component({
   selector: 'app-login',
@@ -98,9 +99,16 @@ export class LoginComponent {
     this.errorMessage.set('');
 
     this.auth.login(this.form.getRawValue()).subscribe({
-      next: () => this.router.navigate(['/dashboard']),
+      next: (res) => {
+        if (res.isSuccess) {
+          this.router.navigate(['/dashboard']);
+        } else {
+          this.errorMessage.set(res.failures[0] ?? 'Invalid email or password.');
+          this.loading.set(false);
+        }
+      },
       error: (err: HttpErrorResponse) => {
-        this.errorMessage.set(err.error?.detail ?? 'Invalid email or password.');
+        this.errorMessage.set(extractApiError(err, 'Invalid email or password.'));
         this.loading.set(false);
       },
     });

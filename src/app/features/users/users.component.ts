@@ -9,6 +9,7 @@ import { MatTableModule } from '@angular/material/table';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RoleDto, StatusType, UserDto } from '../../core/models/user.models';
 import { UserService } from '../../core/services/user.service';
+import { extractApiError } from '../../core/models/api-result.model';
 import { CreateUserDialogComponent } from './create-user-dialog.component';
 
 @Component({
@@ -107,8 +108,8 @@ export class UsersComponent implements OnInit {
   }
 
   loadData(): void {
-    this.userService.getUsers().subscribe((list) => this.users.set(list));
-    this.userService.getRoles().subscribe((list) => this.roles.set(list));
+    this.userService.getUsers().subscribe((res) => res.value && this.users.set(res.value));
+    this.userService.getRoles().subscribe((res) => res.value && this.roles.set(res.value));
   }
 
   openCreateDialog(): void {
@@ -126,11 +127,14 @@ export class UsersComponent implements OnInit {
 
   toggle(user: UserDto): void {
     this.userService.toggleStatus(user.id).subscribe({
-      next: (updated) => {
-        this.users.update((list) => list.map((u) => (u.id === updated.id ? updated : u)));
+      next: (res) => {
+        if (res.isSuccess && res.value) {
+          const updated = res.value;
+          this.users.update((list) => list.map((u) => (u.id === updated.id ? updated : u)));
+        }
       },
       error: (err: HttpErrorResponse) => {
-        this.snackBar.open(err.error?.detail ?? 'Action failed.', 'Close', { duration: 3000 });
+        this.snackBar.open(extractApiError(err, 'Action failed.'), 'Close', { duration: 3000 });
         this.loadData();
       },
     });

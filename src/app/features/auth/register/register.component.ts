@@ -10,6 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { AuthService } from '../../../core/services/auth.service';
+import { extractApiError } from '../../../core/models/api-result.model';
 
 interface CountryOption {
   code: string;
@@ -158,9 +159,16 @@ export class RegisterComponent {
     this.errorMessage.set('');
 
     this.auth.registerTenant(this.form.getRawValue()).subscribe({
-      next: () => this.router.navigate(['/dashboard']),
+      next: (res) => {
+        if (res.isSuccess) {
+          this.router.navigate(['/dashboard']);
+        } else {
+          this.errorMessage.set(res.failures[0] ?? 'Registration failed.');
+          this.loading.set(false);
+        }
+      },
       error: (err: HttpErrorResponse) => {
-        this.errorMessage.set(err.error?.detail ?? 'Registration failed.');
+        this.errorMessage.set(extractApiError(err, 'Registration failed.'));
         this.loading.set(false);
       },
     });
