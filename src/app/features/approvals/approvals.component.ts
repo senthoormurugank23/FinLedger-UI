@@ -213,7 +213,7 @@ import {
             <tr class="mat-row" *matNoDataRow>
               <td class="mat-cell no-data-cell" [attr.colspan]="columns.length">
                 <div class="empty-table-state">
-                  <mat-icon class="empty-table-icon">task_alt</mat-icon>
+                  <mat-icon class="empty-table-icon">check_circle_outline</mat-icon>
                   <div class="empty-table-title">No pending approvals</div>
                   <div class="empty-table-sub">
                     All team expenses in your queue have been approved,
@@ -260,7 +260,7 @@ import {
         @if (items().length === 0) {
           <mat-card class="item-card">
             <div class="empty-table-state">
-              <mat-icon class="empty-table-icon">task_alt</mat-icon>
+              <mat-icon class="empty-table-icon">check_circle_outline</mat-icon>
               <div class="empty-table-title">No pending approvals</div>
               <div class="empty-table-sub">
                 All expenses have been reviewed.
@@ -422,6 +422,10 @@ import {
         font-size: 14px;
         width: 14px;
         height: 14px;
+        line-height: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         color: #d97706;
       }
       .status-pill {
