@@ -4,11 +4,13 @@ import { MatCardModule } from '@angular/material/card';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RoleDto, StatusType, UserDto } from '../../core/models/user.models';
 import { UserService } from '../../core/services/user.service';
+import { AlertService } from '../../core/services/alert.service';
 import { extractApiError } from '../../core/models/api-result.model';
 import { CreateUserDialogComponent } from './create-user-dialog.component';
 
@@ -23,38 +25,70 @@ import { CreateUserDialogComponent } from './create-user-dialog.component';
     MatSlideToggleModule,
     MatDialogModule,
     MatSnackBarModule,
+    MatTooltipModule,
   ],
   template: `
     <div class="page-header">
-      <h2>Users &amp; Roles</h2>
-      <button mat-flat-button color="primary" (click)="openCreateDialog()">
+      <div>
+        <h2>Users &amp; Roles</h2>
+        <p class="page-sub">Manage workspace team members and assign approval authority</p>
+      </div>
+      <button
+        mat-flat-button
+        color="primary"
+        (click)="openCreateDialog()"
+        class="add-btn"
+        matTooltip="Add a new member to this company workspace"
+        matTooltipPosition="above"
+      >
         <mat-icon>person_add</mat-icon>
-        Add User
+        Add Member
       </button>
     </div>
 
+    <!-- Desktop Table View -->
     <div class="desktop-table">
-      <mat-card>
+      <mat-card class="table-card">
         <table mat-table [dataSource]="users()" class="full-width">
           <ng-container matColumnDef="name">
-            <th mat-header-cell *matHeaderCellDef>Name</th>
-            <td mat-cell *matCellDef="let u">{{ u.firstName }} {{ u.lastName }}</td>
+            <th mat-header-cell *matHeaderCellDef>User Details</th>
+            <td mat-cell *matCellDef="let u">
+              <div class="user-row">
+                <div class="user-avatar-circle">
+                  {{ (u.firstName[0] || 'U') + (u.lastName[0] || '') }}
+                </div>
+                <div>
+                  <div class="user-name-text">{{ u.firstName }} {{ u.lastName }}</div>
+                  <div class="user-email-text">{{ u.email }}</div>
+                </div>
+              </div>
+            </td>
           </ng-container>
 
           <ng-container matColumnDef="email">
             <th mat-header-cell *matHeaderCellDef>Email</th>
-            <td mat-cell *matCellDef="let u">{{ u.email }}</td>
+            <td mat-cell *matCellDef="let u" class="email-cell">{{ u.email }}</td>
           </ng-container>
 
           <ng-container matColumnDef="role">
-            <th mat-header-cell *matHeaderCellDef>Role</th>
-            <td mat-cell *matCellDef="let u">{{ u.roleName }}</td>
+            <th mat-header-cell *matHeaderCellDef>Workspace Role</th>
+            <td mat-cell *matCellDef="let u">
+              <span class="role-badge" [attr.data-role]="u.roleName">{{ u.roleName }}</span>
+            </td>
           </ng-container>
 
           <ng-container matColumnDef="status">
             <th mat-header-cell *matHeaderCellDef>Active</th>
             <td mat-cell *matCellDef="let u">
-              <mat-slide-toggle [checked]="u.statusType === StatusType.Active" (change)="toggle(u)"></mat-slide-toggle>
+              <mat-slide-toggle
+                [checked]="u.statusType === StatusType.Active"
+                (change)="toggle(u)"
+                [matTooltip]="u.statusType === StatusType.Active ? 'Deactivate user access' : 'Activate user access'"
+                matTooltipPosition="above"
+                color="primary"
+              >
+                <span class="status-label">{{ u.statusType === StatusType.Active ? 'Active' : 'Inactive' }}</span>
+              </mat-slide-toggle>
             </td>
           </ng-container>
 
@@ -64,39 +98,146 @@ import { CreateUserDialogComponent } from './create-user-dialog.component';
       </mat-card>
     </div>
 
+    <!-- Mobile Cards View -->
     <div class="mobile-cards">
       @for (u of users(); track u.id) {
         <mat-card class="user-card">
           <div class="user-card-row">
-            <div>
-              <div class="user-name">{{ u.firstName }} {{ u.lastName }}</div>
-              <div class="user-meta">{{ u.email }} · {{ u.roleName }}</div>
+            <div class="user-left">
+              <div class="user-avatar-circle">
+                {{ (u.firstName[0] || 'U') + (u.lastName[0] || '') }}
+              </div>
+              <div>
+                <div class="user-name-text">{{ u.firstName }} {{ u.lastName }}</div>
+                <div class="user-email-text">{{ u.email }}</div>
+                <span class="role-badge" [attr.data-role]="u.roleName">{{ u.roleName }}</span>
+              </div>
             </div>
-            <mat-slide-toggle [checked]="u.statusType === StatusType.Active" (change)="toggle(u)"></mat-slide-toggle>
+            <mat-slide-toggle
+              [checked]="u.statusType === StatusType.Active"
+              (change)="toggle(u)"
+              color="primary"
+              matTooltip="Toggle active status"
+            ></mat-slide-toggle>
           </div>
         </mat-card>
       }
     </div>
   `,
   styles: [`
-    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
-    h2 { margin: 0; font-weight: 600; }
-    .full-width { width: 100%; }
-    .mobile-cards { display: none; flex-direction: column; gap: 12px; }
-    .user-card { padding: 14px; }
-    .user-card-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .user-name { font-weight: 600; }
-    .user-meta { font-size: 13px; color: #64748b; }
-    @media (max-width: 720px) {
-      .desktop-table { display: none; }
-      .mobile-cards { display: flex; }
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h2 {
+      margin: 0;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.5px;
+    }
+    .page-sub {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: #64748b;
+    }
+    .add-btn {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .table-card {
+      border-radius: 16px !important;
+      overflow: hidden;
+      padding: 0;
+    }
+    .full-width {
+      width: 100%;
+    }
+    .user-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+    }
+    .user-avatar-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #ede9fe;
+      color: #7c3aed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .user-name-text {
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .user-email-text {
+      font-size: 12px;
+      color: #64748b;
+    }
+    .email-cell {
+      color: #475569;
+      font-size: 14px;
+    }
+    .role-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #ede9fe;
+      color: #6d28d9;
+      border: 1px solid #ddd6fe;
+    }
+    .status-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      margin-left: 4px;
+    }
+    .mobile-cards {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .user-card {
+      padding: 16px;
+      border-radius: 14px !important;
+    }
+    .user-card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .user-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    @media (max-width: 768px) {
+      .desktop-table {
+        display: none;
+      }
+      .mobile-cards {
+        display: flex;
+      }
     }
   `],
 })
 export class UsersComponent implements OnInit {
   private readonly userService = inject(UserService);
   private readonly dialog = inject(MatDialog);
-  private readonly snackBar = inject(MatSnackBar);
 
   readonly StatusType = StatusType;
   readonly columns = ['name', 'email', 'role', 'status'];
@@ -104,39 +245,41 @@ export class UsersComponent implements OnInit {
   readonly roles = signal<RoleDto[]>([]);
 
   ngOnInit(): void {
-    this.loadData();
-  }
-
-  loadData(): void {
-    this.userService.getUsers().subscribe((res) => res.value && this.users.set(res.value));
+    this.load();
     this.userService.getRoles().subscribe((res) => res.value && this.roles.set(res.value));
   }
 
+  load(): void {
+    this.userService.getUsers().subscribe((res) => res.value && this.users.set(res.value));
+  }
+
   openCreateDialog(): void {
-    const ref = this.dialog.open<CreateUserDialogComponent, RoleDto[], UserDto>(
-      CreateUserDialogComponent,
-      { data: this.roles(), width: '420px', maxWidth: '95vw' }
-    );
+    const ref = this.dialog.open<CreateUserDialogComponent, RoleDto[], UserDto>(CreateUserDialogComponent, {
+      data: this.roles(),
+      width: '480px',
+      maxWidth: '95vw',
+    });
     ref.afterClosed().subscribe((created) => {
       if (created) {
-        this.users.update((list) => [created, ...list]);
-        this.snackBar.open('User created', 'Close', { duration: 2500 });
+        this.load();
+        AlertService.toast(`User "${created.firstName} ${created.lastName}" created successfully!`);
       }
     });
   }
 
-  toggle(user: UserDto): void {
-    this.userService.toggleStatus(user.id).subscribe({
+  // Toggle user active or suspended status
+  toggle(u: UserDto): void {
+    const nextStatus = u.statusType === StatusType.Active ? StatusType.Inactive : StatusType.Active;
+    this.userService.toggleStatus(u.id).subscribe({
       next: (res) => {
-        if (res.isSuccess && res.value) {
-          const updated = res.value;
-          this.users.update((list) => list.map((u) => (u.id === updated.id ? updated : u)));
+        if (res.isSuccess) {
+          u.statusType = nextStatus;
+          AlertService.toast(`User "${u.firstName}" marked ${nextStatus === StatusType.Active ? 'Active' : 'Inactive'}.`);
+        } else {
+          AlertService.alert('Update Failed', res.failures[0] ?? 'Toggle failed.', 'error');
         }
       },
-      error: (err: HttpErrorResponse) => {
-        this.snackBar.open(extractApiError(err, 'Action failed.'), 'Close', { duration: 3000 });
-        this.loadData();
-      },
+      error: (err: HttpErrorResponse) => AlertService.alert('Error', extractApiError(err, 'Toggle failed.'), 'error'),
     });
   }
 }

@@ -5,51 +5,159 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { extractApiError } from '../../core/models/api-result.model';
 import { ApprovalPolicyDto } from '../../core/models/expense.models';
 import { AuthService } from '../../core/services/auth.service';
 import { PolicyService } from '../../core/services/policy.service';
+import { AlertService } from '../../core/services/alert.service';
 
 @Component({
   selector: 'app-policy-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatCheckboxModule, MatButtonModule],
+  imports: [
+    ReactiveFormsModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatCheckboxModule,
+    MatButtonModule,
+    MatIconModule,
+    MatTooltipModule,
+  ],
   template: `
-    <h2 mat-dialog-title>{{ existing ? 'Edit Approval Policy' : 'New Approval Policy' }}</h2>
-    <mat-dialog-content>
+    <div class="dialog-header">
+      <div class="header-icon-box">
+        <mat-icon>{{ existing ? 'rule' : 'add_moderator' }}</mat-icon>
+      </div>
+      <div>
+        <h2 mat-dialog-title class="dialog-title">{{ existing ? 'Edit Approval Policy' : 'New Approval Policy' }}</h2>
+        <span class="dialog-sub">Configure spending limits and approval hierarchy</span>
+      </div>
+    </div>
+
+    <mat-dialog-content class="dialog-content">
       @if (error()) {
-        <div class="error-banner">{{ error() }}</div>
+        <div class="error-banner">
+          <mat-icon class="err-icon">error_outline</mat-icon>
+          <span>{{ error() }}</span>
+        </div>
       }
       <form [formGroup]="form" class="dialog-form">
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" class="full-width">
           <mat-label>Policy Name</mat-label>
-          <input matInput formControlName="name" />
+          <input matInput formControlName="name" placeholder="Standard Corporate Policy" />
+          <mat-icon matPrefix class="form-prefix-icon">description</mat-icon>
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Manager Limit ({{ currency() }})</mat-label>
-          <input matInput type="number" formControlName="managerApprovalLimit" />
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Manager Approval Threshold ({{ currency() }})</mat-label>
+          <input matInput type="number" formControlName="managerApprovalLimit" min="1" step="1" />
+          <mat-icon matPrefix class="form-prefix-icon">supervisor_account</mat-icon>
+          <mat-hint>Expenses above this amount require Finance approval</mat-hint>
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Max Expense Limit ({{ currency() }})</mat-label>
-          <input matInput type="number" formControlName="maxExpenseAmount" />
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Maximum Expense Ceiling ({{ currency() }})</mat-label>
+          <input matInput type="number" formControlName="maxExpenseAmount" min="1" step="1" />
+          <mat-icon matPrefix class="form-prefix-icon">block</mat-icon>
+          <mat-hint>Expenses exceeding this ceiling cannot be submitted</mat-hint>
         </mat-form-field>
 
-        <mat-checkbox formControlName="requireFinanceAboveLimit">
-          Require Finance approval above Manager limit
-        </mat-checkbox>
+        <div class="checkbox-row">
+          <mat-checkbox formControlName="requireFinanceAboveLimit" color="primary">
+            Require Finance Director sign-off above Manager limit
+          </mat-checkbox>
+        </div>
       </form>
     </mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <button mat-button mat-dialog-close>Cancel</button>
-      <button mat-flat-button color="primary" [disabled]="form.invalid || saving()" (click)="save()">Save</button>
+
+    <mat-dialog-actions align="end" class="dialog-actions">
+      <button mat-button mat-dialog-close matTooltip="Discard changes">Cancel</button>
+      <button
+        mat-flat-button
+        color="primary"
+        [disabled]="form.invalid || saving()"
+        (click)="save()"
+        matTooltip="Save policy configuration"
+        matTooltipPosition="above"
+      >
+        <mat-icon>save</mat-icon>
+        Save Policy
+      </button>
     </mat-dialog-actions>
   `,
   styles: [`
-    .dialog-form { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; min-width: 280px; }
-    .error-banner { background: #fee2e2; color: #b91c1c; padding: 8px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 13px; }
+    .dialog-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 24px 10px;
+    }
+    .header-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #ede9fe;
+      color: #7c3aed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dialog-title {
+      margin: 0 !important;
+      padding: 0 !important;
+      font-size: 19px !important;
+      font-weight: 800 !important;
+      color: #0f172a;
+    }
+    .dialog-sub {
+      font-size: 13px;
+      color: #64748b;
+    }
+    .dialog-content {
+      padding: 10px 24px !important;
+    }
+    .dialog-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 8px;
+      min-width: 320px;
+    }
+    .full-width {
+      width: 100%;
+    }
+    .form-prefix-icon {
+      color: #7c3aed;
+      margin-right: 6px;
+    }
+    .checkbox-row {
+      padding: 6px 0;
+    }
+    .dialog-actions {
+      padding: 16px 24px !important;
+      gap: 8px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .error-banner {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .err-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
   `],
 })
 export class PolicyDialogComponent {
@@ -70,6 +178,7 @@ export class PolicyDialogComponent {
     maxExpenseAmount: [this.existing?.maxExpenseAmount ?? 200000, [Validators.required, Validators.min(1)]],
   });
 
+  // Save new policy or update active workspace policy limits
   save(): void {
     if (this.form.invalid) return;
     this.saving.set(true);
@@ -83,12 +192,16 @@ export class PolicyDialogComponent {
         if (res.isSuccess && res.value) {
           this.dialogRef.close(res.value);
         } else {
-          this.error.set(res.failures[0] ?? 'Save failed.');
+          const failure = res.failures[0] ?? 'Save failed.';
+          this.error.set(failure);
+          AlertService.alert('Policy Save Failed', failure, 'error');
           this.saving.set(false);
         }
       },
       error: (err: HttpErrorResponse) => {
-        this.error.set(extractApiError(err, 'Save failed.'));
+        const message = extractApiError(err, 'Save failed.');
+        this.error.set(message);
+        AlertService.alert('Policy Error', message, 'error');
         this.saving.set(false);
       },
     });

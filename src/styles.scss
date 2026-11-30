@@ -1,22 +1,124 @@
-html, body {
+@use '@angular/material' as mat;
+
+html {
   height: 100%;
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$violet-palette,
+      tertiary: mat.$violet-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+// Global violet theme palette variables
+:root {
+  --primary-violet: #7c3aed;
+  --primary-violet-hover: #6d28d9;
+  --primary-violet-dark: #5b21b6;
+  --primary-violet-light: #ede9fe;
+  --primary-violet-subtle: #f5f3ff;
+  --text-dark: #0f172a;
+  --text-muted: #64748b;
+  --bg-page: #f8fafc;
+  --card-border: #e2e8f0;
 }
 
 body {
+  height: 100%;
   margin: 0;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
-  background-color: #f5f7fa;
-  color: #1e293b;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-dark);
 }
 
 .page-container {
-  max-width: 1200px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 20px 16px;
+  padding: 24px 20px;
 }
 
 @media (max-width: 600px) {
   .page-container {
-    padding: 12px 8px;
+    padding: 16px 12px;
   }
+}
+
+// High contrast primary buttons
+.mat-mdc-unelevated-button.mat-primary,
+.mat-mdc-raised-button.mat-primary,
+.mat-mdc-flat-button.mat-primary {
+  --mdc-filled-button-container-color: #6d28d9 !important;
+  --mdc-filled-button-label-text-color: #ffffff !important;
+  background-color: #6d28d9 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.3px;
+  box-shadow: 0 2px 4px rgba(109, 40, 217, 0.25) !important;
+  transition: all 0.2s ease-in-out !important;
+
+  &:hover {
+    background-color: #5b21b6 !important;
+    box-shadow: 0 4px 8px rgba(91, 33, 182, 0.35) !important;
+  }
+
+  &:disabled {
+    background-color: #cbd5e1 !important;
+    color: #64748b !important;
+    box-shadow: none !important;
+  }
+}
+
+// High contrast stroked buttons
+.mat-mdc-outlined-button.mat-primary {
+  --mdc-outlined-button-outline-color: #7c3aed !important;
+  --mdc-outlined-button-label-text-color: #6d28d9 !important;
+  border-color: #7c3aed !important;
+  color: #6d28d9 !important;
+  font-weight: 600 !important;
+
+  &:hover {
+    background-color: #f5f3ff !important;
+    border-color: #6d28d9 !important;
+  }
+}
+
+// High contrast warn/destructive buttons
+.mat-mdc-unelevated-button.mat-warn,
+.mat-mdc-raised-button.mat-warn,
+.mat-mdc-flat-button.mat-warn {
+  --mdc-filled-button-container-color: #dc2626 !important;
+  --mdc-filled-button-label-text-color: #ffffff !important;
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+
+  &:hover {
+    background-color: #b91c1c !important;
+  }
+}
+
+// Global card enhancements
+.mat-mdc-card {
+  border-radius: 12px !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03) !important;
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+// SweetAlert2 custom violet button styling
+.swal-btn-violet {
+  background-color: #6d28d9 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  padding: 10px 24px !important;
+  border-radius: 8px !important;
+  box-shadow: 0 2px 6px rgba(109, 40, 217, 0.3) !important;
+}
+
+.swal2-popup {
+  border-radius: 16px !important;
+  font-family: inherit !important;
 }
