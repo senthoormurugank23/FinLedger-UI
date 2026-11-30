@@ -6,6 +6,16 @@ export interface ApiResult<T> {
   failures: string[];
 }
 
+export interface PagedResult<T> {
+  items: T[];
+  totalCount: number;
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+  hasPreviousPage: boolean;
+  hasNextPage: boolean;
+}
+
 // Extract the first API failure message from a typed HttpErrorResponse
 export function extractApiError(err: HttpErrorResponse, fallback: string): string {
   const body = err.error as Partial<ApiResult<unknown>> | null;

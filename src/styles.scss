@@ -100,25 +100,286 @@ body {
   }
 }
 
-// Global card enhancements
-.mat-mdc-card {
-  border-radius: 12px !important;
-  border: 1px solid #e2e8f0 !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03) !important;
-  transition: box-shadow 0.2s ease-in-out;
+// MatTable global enhanced styling with progressive light-to-dark violet column headers
+.mat-mdc-table {
+  background: #ffffff !important;
+  width: 100%;
 }
 
-// SweetAlert2 custom violet button styling
+.mat-mdc-header-row {
+  background: linear-gradient(90deg, #faf5ff 0%, #f5f3ff 50%, #ede9fe 100%) !important;
+  border-bottom: 2px solid #ddd6fe !important;
+}
+
+th.mat-mdc-header-cell {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  padding: 14px 16px !important;
+}
+
+// Progressive violet tones across columns from light violet to dark violet
+th.mat-mdc-header-cell:nth-child(1) { color: #8b5cf6 !important; }
+th.mat-mdc-header-cell:nth-child(2) { color: #7c3aed !important; }
+th.mat-mdc-header-cell:nth-child(3) { color: #6d28d9 !important; }
+th.mat-mdc-header-cell:nth-child(4) { color: #5b21b6 !important; }
+th.mat-mdc-header-cell:nth-child(5) { color: #4c1d95 !important; }
+th.mat-mdc-header-cell:nth-child(6) { color: #3b0764 !important; }
+
+.mat-sort-header-arrow {
+  color: #7c3aed !important;
+}
+
+// Table row hover & alternating styling
+.mat-mdc-row:hover {
+  background-color: #fbfaff !important;
+}
+
+// Empty grid template styling
+.no-data-cell {
+  text-align: center;
+  padding: 44px 16px !important;
+}
+
+.empty-table-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #64748b;
+}
+
+.empty-table-icon {
+  font-size: 38px;
+  width: 38px;
+  height: 38px;
+  color: #c4b5fd;
+  margin-bottom: 4px;
+}
+
+.empty-table-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.empty-table-sub {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+// Global button icon + text perfect alignment
+.mat-mdc-button .mdc-button__label,
+.mat-mdc-unelevated-button .mdc-button__label,
+.mat-mdc-raised-button .mdc-button__label,
+.mat-mdc-flat-button .mdc-button__label,
+.mat-mdc-outlined-button .mdc-button__label {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  vertical-align: middle !important;
+  line-height: 1 !important;
+}
+
+.mat-mdc-button mat-icon,
+.mat-mdc-unelevated-button mat-icon,
+.mat-mdc-raised-button mat-icon,
+.mat-mdc-flat-button mat-icon,
+.mat-mdc-outlined-button mat-icon {
+  margin: 0 !important;
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  line-height: 20px !important;
+  vertical-align: middle !important;
+}
+
+// SweetAlert2 custom compact typography aligned with project font
+.swal2-container {
+  z-index: 10000 !important;
+}
+
+.swal2-popup {
+  width: 380px !important;
+  max-width: 92vw !important;
+  padding: 22px 20px 18px !important;
+  border-radius: 16px !important;
+  font-family: inherit !important;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+.swal2-icon {
+  font-size: 10px !important;
+  margin: 6px auto 12px !important;
+}
+
+.swal2-title {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  margin: 0 0 6px !important;
+  padding: 0 !important;
+  line-height: 1.35 !important;
+}
+
+.swal2-html-container {
+  font-size: 13.5px !important;
+  color: #475569 !important;
+  line-height: 1.5 !important;
+  margin: 0 0 14px !important;
+  padding: 0 !important;
+}
+
+.swal2-actions {
+  margin: 12px 0 0 !important;
+  gap: 8px !important;
+  width: 100% !important;
+  justify-content: flex-end !important;
+}
+
+.swal2-confirm,
+.swal2-cancel,
+.swal2-deny {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  padding: 8px 18px !important;
+  border-radius: 8px !important;
+  height: 38px !important;
+  min-width: 84px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.swal2-confirm {
+  background-color: #6d28d9 !important;
+  color: #ffffff !important;
+
+  &:hover {
+    background-color: #5b21b6 !important;
+  }
+}
+
+.swal2-cancel {
+  background-color: #f1f5f9 !important;
+  color: #475569 !important;
+  border: 1px solid #cbd5e1 !important;
+
+  &:hover {
+    background-color: #e2e8f0 !important;
+    color: #1e293b !important;
+  }
+}
+
+.swal2-toast {
+  width: auto !important;
+  padding: 10px 16px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+  border: 1px solid #e2e8f0 !important;
+
+  .swal2-title {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+  }
+
+  .swal2-icon {
+    width: 22px !important;
+    height: 22px !important;
+    margin: 0 8px 0 0 !important;
+    border-width: 2px !important;
+  }
+}
+
 .swal-btn-violet {
   background-color: #6d28d9 !important;
   color: #ffffff !important;
   font-weight: 600 !important;
-  padding: 10px 24px !important;
+  padding: 8px 20px !important;
   border-radius: 8px !important;
-  box-shadow: 0 2px 6px rgba(109, 40, 217, 0.3) !important;
 }
 
-.swal2-popup {
-  border-radius: 16px !important;
-  font-family: inherit !important;
+// Shimmer loading animation for grids
+@keyframes grid-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.shimmer-placeholder {
+  display: inline-block;
+  height: 16px;
+  width: 80%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #ede9fe 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: grid-shimmer 1.6s infinite ease-in-out;
+}
+
+.shimmer-cell {
+  padding: 16px !important;
+}
+
+.shimmer-table {
+  width: 100%;
+  padding: 0;
+}
+
+.shimmer-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: linear-gradient(90deg, #faf5ff 0%, #ede9fe 100%);
+  border-bottom: 2px solid #ddd6fe;
+}
+
+.shimmer-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.shimmer-card {
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+// Violet MatPaginator Styling
+.mat-mdc-paginator {
+  background: #ffffff !important;
+  border-top: 1px solid #ede9fe !important;
+  color: #475569 !important;
+  font-size: 13px !important;
+  border-radius: 0 0 12px 12px;
+
+  .mat-mdc-paginator-range-label {
+    color: #4c1d95 !important;
+    font-weight: 600;
+  }
+
+  .mat-mdc-paginator-navigation-next,
+  .mat-mdc-paginator-navigation-previous,
+  .mat-mdc-paginator-navigation-first,
+  .mat-mdc-paginator-navigation-last {
+    color: #6d28d9 !important;
+
+    &[disabled] {
+      color: #cbd5e1 !important;
+    }
+  }
+
+  .mat-mdc-select-value {
+    color: #6d28d9 !important;
+    font-weight: 600;
+  }
 }

@@ -27,9 +27,12 @@ export interface AuthResponse {
   userId: number;
   tenantId: number;
   tenantName: string;
+  countryCode?: string;
   currency: string;
   fullName: string;
   email: string;
   role: string;
+  userCreatedAt?: string;
+  tenantCreatedAt?: string;
   pages: PageAccessDto[];
 }

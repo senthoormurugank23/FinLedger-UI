@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResult } from '../models/api-result.model';
+import { ApiResult, PagedResult } from '../models/api-result.model';
 import { ExpenseDto } from '../models/expense.models';
 
 @Injectable({ providedIn: 'root' })
@@ -10,8 +10,12 @@ export class ExpenseService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/expenses`;
 
-  getMyExpenses(): Observable<ApiResult<ExpenseDto[]>> {
-    return this.http.get<ApiResult<ExpenseDto[]>>(`${this.baseUrl}/my`);
+  // Fetch paginated expenses submitted by current user
+  getMyExpenses(pageNumber: number = 1, pageSize: number = 10): Observable<ApiResult<PagedResult<ExpenseDto>>> {
+    const params = new HttpParams()
+      .set('pageNumber', pageNumber.toString())
+      .set('pageSize', pageSize.toString());
+    return this.http.get<ApiResult<PagedResult<ExpenseDto>>>(`${this.baseUrl}/my`, { params });
   }
 
   create(formData: FormData): Observable<ApiResult<ExpenseDto>> {

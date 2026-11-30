@@ -184,10 +184,10 @@ const COUNTRIES: CountryOption[] = [
                 @if (loading()) {
                   <mat-spinner diameter="20" class="btn-spinner"></mat-spinner>
                 } @else {
-                  <ng-container>
-                    <mat-icon>rocket_launch</mat-icon>
+                  <span class="btn-content">
+                    <mat-icon class="btn-icon">rocket_launch</mat-icon>
                     <span>Create Workspace</span>
-                  </ng-container>
+                  </span>
                 }
               </button>
             </form>
@@ -354,10 +354,20 @@ const COUNTRIES: CountryOption[] = [
       font-size: 16px;
       border-radius: 10px !important;
       margin-top: 6px;
-      display: flex;
+    }
+    .btn-content {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      vertical-align: middle;
+    }
+    .btn-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      line-height: 20px;
+      margin: 0;
     }
     .btn-spinner {
       margin: 0 auto;

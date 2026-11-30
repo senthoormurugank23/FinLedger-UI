@@ -5,6 +5,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -12,6 +13,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService } from '../../core/services/auth.service';
 import { AlertService } from '../../core/services/alert.service';
+import { AccountDetailsDialogComponent } from './account-details-dialog.component';
 
 @Component({
   selector: 'app-shell',
@@ -27,6 +29,7 @@ import { AlertService } from '../../core/services/alert.service';
     MatButtonModule,
     MatChipsModule,
     MatTooltipModule,
+    MatDialogModule,
   ],
   template: `
     <mat-sidenav-container class="shell-container">
@@ -43,7 +46,9 @@ import { AlertService } from '../../core/services/alert.service';
           </div>
           <div class="brand-info">
             <div class="brand-title">FinLedger</div>
-            <div class="brand-sub" [title]="user()?.tenantName">{{ user()?.tenantName }}</div>
+            <div class="brand-sub" [title]="user()?.tenantName">
+              {{ user()?.tenantName }}
+            </div>
           </div>
         </div>
 
@@ -59,7 +64,9 @@ import { AlertService } from '../../core/services/alert.service';
               matTooltipPosition="right"
               class="nav-item"
             >
-              <mat-icon matListItemIcon class="nav-icon">{{ page.icon }}</mat-icon>
+              <mat-icon matListItemIcon class="nav-icon">{{
+                page.icon
+              }}</mat-icon>
               <span matListItemTitle class="nav-text">{{ page.name }}</span>
             </a>
           }
@@ -100,17 +107,26 @@ import { AlertService } from '../../core/services/alert.service';
           <span class="spacer"></span>
 
           <!-- Operating Currency Tag -->
-          <div class="currency-pill" matTooltip="Tenant default operating currency">
+          <div
+            class="currency-pill"
+            matTooltip="Tenant default operating currency"
+          >
             <mat-icon class="pill-icon">payments</mat-icon>
             <span>{{ user()?.currency }}</span>
           </div>
 
-          <!-- User Info pill (desktop) -->
-          <div class="user-pill hide-mobile">
+          <!-- Account & Company Details Button -->
+          <button
+            mat-stroked-button
+            (click)="openAccountDetails()"
+            class="account-details-btn"
+            matTooltip="View user profile and company workspace details"
+            matTooltipPosition="below"
+          >
             <mat-icon class="pill-icon">account_circle</mat-icon>
-            <span>{{ user()?.fullName }}</span>
-            <span class="role-tag">{{ user()?.role }}</span>
-          </div>
+            <span class="btn-text hide-mobile">{{ user()?.fullName }}</span>
+            <span class="role-tag hide-mobile">{{ user()?.role }}</span>
+          </button>
 
           <!-- Logout Button with SweetAlert confirmation -->
           <button
@@ -268,7 +284,12 @@ import { AlertService } from '../../core/services/alert.service';
         position: sticky;
         top: 0;
         z-index: 10;
-        background: linear-gradient(90deg, #5b21b6 0%, #6d28d9 50%, #7c3aed 100%);
+        background: linear-gradient(
+          90deg,
+          #5b21b6 0%,
+          #6d28d9 50%,
+          #7c3aed 100%
+        );
         color: #ffffff;
         box-shadow: 0 2px 10px rgba(91, 33, 182, 0.25);
         height: 64px;
@@ -332,6 +353,24 @@ import { AlertService } from '../../core/services/alert.service';
         padding: 1px 7px;
         border-radius: 6px;
       }
+      .account-details-btn {
+        background: rgba(255, 255, 255, 0.18) !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        border-radius: 999px !important;
+        height: 36px !important;
+        padding: 0 14px !important;
+        margin-right: 8px;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        transition: all 0.2s;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.28) !important;
+          border-color: rgba(255, 255, 255, 0.5) !important;
+        }
+      }
       @media (max-width: 680px) {
         .hide-mobile {
           display: none !important;
@@ -343,6 +382,7 @@ import { AlertService } from '../../core/services/alert.service';
 export class ShellComponent {
   readonly auth = inject(AuthService);
   private readonly breakpointObserver = inject(BreakpointObserver);
+  private readonly dialog = inject(MatDialog);
 
   readonly user = this.auth.currentUser;
   readonly pages = computed(() => this.user()?.pages ?? []);
@@ -350,7 +390,7 @@ export class ShellComponent {
     this.breakpointObserver
       .observe(Breakpoints.Handset)
       .pipe(map((r) => r.matches)),
-    { initialValue: false }
+    { initialValue: false },
   );
 
   // Derive user initials for the avatar circle
@@ -362,9 +402,25 @@ export class ShellComponent {
     return name.slice(0, 2).toUpperCase();
   });
 
+  // Open modal displaying user and company workspace details
+  openAccountDetails(): void {
+    const currentUser = this.user();
+    if (!currentUser) return;
+    this.dialog.open(AccountDetailsDialogComponent, {
+      data: currentUser,
+      width: '560px',
+      maxWidth: '95vw',
+    });
+  }
+
   // Prompt user confirmation before terminating session
   confirmLogout(): void {
-    AlertService.confirm('Sign Out', 'Are you sure you want to log out of your workspace?', 'Yes, Sign Out', 'Cancel').then((ok) => {
+    AlertService.confirm(
+      'Sign Out',
+      'Are you sure you want to log out of your workspace?',
+      'Yes, Sign Out',
+      'Cancel',
+    ).then((ok) => {
       if (ok) {
         AlertService.toast('Signed out successfully.');
         this.auth.logout();

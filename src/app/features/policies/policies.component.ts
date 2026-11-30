@@ -1,13 +1,14 @@
 import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatTableModule } from '@angular/material/table';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { extractApiError } from '../../core/models/api-result.model';
 import { ApprovalPolicyDto } from '../../core/models/expense.models';
@@ -17,6 +18,8 @@ import { PolicyService } from '../../core/services/policy.service';
 import { AlertService } from '../../core/services/alert.service';
 import { PolicyDialogComponent } from './policy-dialog.component';
 
+import { MatPaginator, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+
 @Component({
   selector: 'app-policies',
   standalone: true,
@@ -24,6 +27,8 @@ import { PolicyDialogComponent } from './policy-dialog.component';
     CurrencyPipe,
     MatCardModule,
     MatTableModule,
+    MatSortModule,
+    MatPaginatorModule,
     MatButtonModule,
     MatIconModule,
     MatSlideToggleModule,
@@ -55,9 +60,29 @@ import { PolicyDialogComponent } from './policy-dialog.component';
     <!-- Desktop Table View -->
     <div class="desktop-table">
       <mat-card class="table-card">
-        <table mat-table [dataSource]="policies()" class="full-width">
+        @if (loading()) {
+          <div class="shimmer-table">
+            <div class="shimmer-header">
+              <div class="shimmer-placeholder" style="width: 25%;"></div>
+              <div class="shimmer-placeholder" style="width: 18%;"></div>
+              <div class="shimmer-placeholder" style="width: 18%;"></div>
+              <div class="shimmer-placeholder" style="width: 20%;"></div>
+              <div class="shimmer-placeholder" style="width: 10%;"></div>
+            </div>
+            @for (row of [1, 2, 3, 4, 5]; track row) {
+              <div class="shimmer-row">
+                <div class="shimmer-placeholder" style="width: 26%;"></div>
+                <div class="shimmer-placeholder" style="width: 16%;"></div>
+                <div class="shimmer-placeholder" style="width: 16%;"></div>
+                <div class="shimmer-placeholder" style="width: 22%;"></div>
+                <div class="shimmer-placeholder" style="width: 10%;"></div>
+              </div>
+            }
+          </div>
+        } @else {
+        <table mat-table [dataSource]="dataSource" matSort class="full-width">
           <ng-container matColumnDef="name">
-            <th mat-header-cell *matHeaderCellDef>Policy Name</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="name">Policy Name</th>
             <td mat-cell *matCellDef="let p">
               <div class="policy-name-row">
                 <div class="policy-icon-box">
@@ -69,19 +94,19 @@ import { PolicyDialogComponent } from './policy-dialog.component';
           </ng-container>
 
           <ng-container matColumnDef="managerLimit">
-            <th mat-header-cell *matHeaderCellDef>Manager Sign-off Limit</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="managerApprovalLimit">Manager Sign-off Limit</th>
             <td mat-cell *matCellDef="let p">
               <span class="limit-badge">{{ p.managerApprovalLimit | currency: currency() }}</span>
             </td>
           </ng-container>
 
           <ng-container matColumnDef="maxAmount">
-            <th mat-header-cell *matHeaderCellDef>Max Allowed Expense</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="maxExpenseAmount">Max Allowed Expense</th>
             <td mat-cell *matCellDef="let p" class="max-cell">{{ p.maxExpenseAmount | currency: currency() }}</td>
           </ng-container>
 
           <ng-container matColumnDef="twoStep">
-            <th mat-header-cell *matHeaderCellDef>Finance Escalation</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="requireFinanceAboveLimit">Finance Escalation</th>
             <td mat-cell *matCellDef="let p">
               @if (p.requireFinanceAboveLimit) {
                 <span class="escalate-pill">Required above manager limit</span>
@@ -92,7 +117,7 @@ import { PolicyDialogComponent } from './policy-dialog.component';
           </ng-container>
 
           <ng-container matColumnDef="status">
-            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="statusType">Status</th>
             <td mat-cell *matCellDef="let p">
               <mat-slide-toggle
                 [checked]="p.statusType === StatusType.Active"
@@ -126,37 +151,78 @@ import { PolicyDialogComponent } from './policy-dialog.component';
 
           <tr mat-header-row *matHeaderRowDef="columns"></tr>
           <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+
+          <!-- No Data Template -->
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell no-data-cell" [attr.colspan]="columns.length">
+              <div class="empty-table-state">
+                <mat-icon class="empty-table-icon">rule</mat-icon>
+                <div class="empty-table-title">No policies found</div>
+                <div class="empty-table-sub">Click "Add Policy" above to create an approval policy.</div>
+              </div>
+            </td>
+          </tr>
         </table>
+        }
+
+        <mat-paginator
+          [length]="totalCount()"
+          [pageSize]="pageSize()"
+          [pageIndex]="pageIndex()"
+          [pageSizeOptions]="[5, 10, 25, 50]"
+          (page)="onPageChange($event)"
+          showFirstLastButtons
+          aria-label="Select page of policies"
+        ></mat-paginator>
       </mat-card>
     </div>
 
     <!-- Mobile Cards View -->
     <div class="mobile-cards">
-      @for (p of policies(); track p.id) {
-        <mat-card class="item-card">
-          <div class="card-row">
-            <div>
-              <div class="item-title">{{ p.name }}</div>
-              <div class="item-sub">
-                Manager: <strong>{{ p.managerApprovalLimit | currency: currency() }}</strong> · Max: <strong>{{ p.maxExpenseAmount | currency: currency() }}</strong>
+      @if (loading()) {
+        @for (row of [1, 2, 3]; track row) {
+          <mat-card class="item-card shimmer-card">
+            <div class="shimmer-placeholder" style="width: 55%; height: 18px; margin-bottom: 8px;"></div>
+            <div class="shimmer-placeholder" style="width: 75%; height: 13px; margin-bottom: 12px;"></div>
+            <div class="shimmer-placeholder" style="width: 35%; height: 20px;"></div>
+          </mat-card>
+        }
+      } @else {
+        @if (policies().length === 0) {
+          <mat-card class="item-card">
+            <div class="empty-table-state">
+              <mat-icon class="empty-table-icon">rule</mat-icon>
+              <div class="empty-table-title">No policies found</div>
+              <div class="empty-table-sub">Click "Add Policy" to define limits.</div>
+            </div>
+          </mat-card>
+        }
+        @for (p of policies(); track p.id) {
+          <mat-card class="item-card">
+            <div class="card-row">
+              <div>
+                <div class="item-title">{{ p.name }}</div>
+                <div class="item-sub">
+                  Manager: <strong>{{ p.managerApprovalLimit | currency: currency() }}</strong> · Max: <strong>{{ p.maxExpenseAmount | currency: currency() }}</strong>
+                </div>
+                <div class="item-esc">
+                  {{ p.requireFinanceAboveLimit ? 'Dual-tier Finance escalation enabled' : 'Manager single-tier approval' }}
+                </div>
               </div>
-              <div class="item-esc">
-                {{ p.requireFinanceAboveLimit ? 'Dual-tier Finance escalation enabled' : 'Manager single-tier approval' }}
+              <div class="card-actions">
+                @if (canEdit) {
+                  <button mat-icon-button (click)="openDialog(p)" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
+                  <mat-slide-toggle
+                    [checked]="p.statusType === StatusType.Active"
+                    (change)="toggle(p)"
+                    color="primary"
+                    matTooltip="Toggle policy status"
+                  ></mat-slide-toggle>
+                }
               </div>
             </div>
-            <div class="card-actions">
-              @if (canEdit) {
-                <button mat-icon-button (click)="openDialog(p)" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
-                <mat-slide-toggle
-                  [checked]="p.statusType === StatusType.Active"
-                  (change)="toggle(p)"
-                  color="primary"
-                  matTooltip="Toggle policy status"
-                ></mat-slide-toggle>
-              }
-            </div>
-          </div>
-        </mat-card>
+          </mat-card>
+        }
       }
     </div>
   `,
@@ -304,9 +370,18 @@ export class PoliciesComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly dialog = inject(MatDialog);
 
+  @ViewChild(MatSort) set matSort(sort: MatSort) {
+    this.dataSource.sort = sort;
+  }
+
   readonly StatusType = StatusType;
   readonly columns = ['name', 'managerLimit', 'maxAmount', 'twoStep', 'status', 'actions'];
+  readonly dataSource = new MatTableDataSource<ApprovalPolicyDto>([]);
   readonly policies = signal<ApprovalPolicyDto[]>([]);
+  readonly loading = signal(false);
+  readonly totalCount = signal(0);
+  readonly pageIndex = signal(0);
+  readonly pageSize = signal(10);
   readonly canEdit = this.auth.hasControl('POLICIES', 'EDIT');
   readonly currency = this.auth.currency;
 
@@ -314,8 +389,28 @@ export class PoliciesComponent implements OnInit {
     this.load();
   }
 
+  // Fetch paginated policies from API with shimmer loading feedback
   load(): void {
-    this.policyService.getAll().subscribe((res) => res.value && this.policies.set(res.value));
+    this.loading.set(true);
+    const pageNum = this.pageIndex() + 1;
+    this.policyService.getAll(pageNum, this.pageSize()).subscribe({
+      next: (res) => {
+        if (res.value) {
+          this.dataSource.data = res.value.items;
+          this.policies.set(res.value.items);
+          this.totalCount.set(res.value.totalCount);
+        }
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
+  }
+
+  // Handle paginator page and size change events
+  onPageChange(event: PageEvent): void {
+    this.pageIndex.set(event.pageIndex);
+    this.pageSize.set(event.pageSize);
+    this.load();
   }
 
   openDialog(existing: ApprovalPolicyDto | null): void {

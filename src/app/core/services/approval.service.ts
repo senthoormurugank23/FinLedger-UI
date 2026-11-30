@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResult } from '../models/api-result.model';
+import { ApiResult, PagedResult } from '../models/api-result.model';
 import { ApprovalDecisionRequest, ApprovalQueueItemDto, AuditLogDto } from '../models/approval.models';
 import { ExpenseStatus } from '../models/expense.models';
 
@@ -11,8 +11,12 @@ export class ApprovalService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/approvals`;
 
-  getQueue(): Observable<ApiResult<ApprovalQueueItemDto[]>> {
-    return this.http.get<ApiResult<ApprovalQueueItemDto[]>>(`${this.baseUrl}/queue`);
+  // Fetch paginated approvals queue for current user role
+  getQueue(pageNumber: number = 1, pageSize: number = 10): Observable<ApiResult<PagedResult<ApprovalQueueItemDto>>> {
+    const params = new HttpParams()
+      .set('pageNumber', pageNumber.toString())
+      .set('pageSize', pageSize.toString());
+    return this.http.get<ApiResult<PagedResult<ApprovalQueueItemDto>>>(`${this.baseUrl}/queue`, { params });
   }
 
   approve(id: number, payload: ApprovalDecisionRequest): Observable<ApiResult<ExpenseStatus>> {
