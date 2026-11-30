@@ -213,7 +213,9 @@ import {
             <tr class="mat-row" *matNoDataRow>
               <td class="mat-cell no-data-cell" [attr.colspan]="columns.length">
                 <div class="empty-table-state">
-                  <mat-icon class="empty-table-icon">check_circle_outline</mat-icon>
+                  <mat-icon class="empty-table-icon"
+                    >check_circle_outline</mat-icon
+                  >
                   <div class="empty-table-title">No pending approvals</div>
                   <div class="empty-table-sub">
                     All team expenses in your queue have been approved,
