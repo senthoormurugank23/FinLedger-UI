@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://api.finledger.example.com/api',
+  apiUrl: 'https://finledger-api-ixwz.onrender.com/api',
 };
