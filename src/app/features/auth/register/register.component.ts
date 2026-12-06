@@ -50,7 +50,7 @@ const COUNTRIES: CountryOption[] = [
         <!-- Hero section -->
         <div class="auth-hero">
           <div class="brand-badge">
-            <mat-icon class="brand-icon">add_business</mat-icon>
+            <img src="finledger-logo.svg" alt="FinLedger logo" class="brand-logo" />
             <span class="brand-name">FinLedger Setup</span>
           </div>
           <h1 class="hero-title">Onboard Your Organization</h1>
@@ -279,11 +279,11 @@ const COUNTRIES: CountryOption[] = [
       box-shadow: 0 2px 8px rgba(124, 58, 237, 0.15);
       margin-bottom: 20px;
     }
-    .brand-icon {
-      color: #7c3aed;
-      font-size: 26px;
-      width: 26px;
-      height: 26px;
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: block;
     }
     .brand-name {
       font-size: 20px;

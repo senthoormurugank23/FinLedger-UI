@@ -33,7 +33,7 @@ import { extractApiError } from '../../../core/models/api-result.model';
         <!-- Hero section with product benefits -->
         <div class="auth-hero">
           <div class="brand-badge">
-            <mat-icon class="brand-icon">account_balance_wallet</mat-icon>
+            <img src="finledger-logo.svg" alt="FinLedger logo" class="brand-logo" />
             <span class="brand-name">FinLedger</span>
           </div>
           <h1 class="hero-title">Smart Enterprise Expense &amp; Workflow Platform</h1>
@@ -193,11 +193,11 @@ import { extractApiError } from '../../../core/models/api-result.model';
       box-shadow: 0 2px 8px rgba(124, 58, 237, 0.15);
       margin-bottom: 20px;
     }
-    .brand-icon {
-      color: #7c3aed;
-      font-size: 26px;
-      width: 26px;
-      height: 26px;
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: block;
     }
     .brand-name {
       font-size: 20px;

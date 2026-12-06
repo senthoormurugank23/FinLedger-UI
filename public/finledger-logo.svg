@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="flGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#4338CA"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#flGrad)"/>
+  <!-- Stylized F + Ledger Bars -->
+  <path d="M18 16H46V23H26V29H41V36H26V48H18V16Z" fill="#FFFFFF"/>
+  <!-- Approval Check Accent -->
+  <circle cx="44" cy="44" r="10" fill="#10B981"/>
+  <path d="M39.5 44L42.5 47L48.5 41" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
