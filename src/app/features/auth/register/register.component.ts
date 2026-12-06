@@ -97,8 +97,13 @@ const COUNTRIES: CountryOption[] = [
             <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
               <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Company Name</mat-label>
-                <input matInput formControlName="companyName" placeholder="Acme Technologies Ltd" />
+                <input matInput formControlName="companyName" placeholder="Acme Technologies Ltd" maxlength="150" />
                 <mat-icon matPrefix class="input-icon">business</mat-icon>
+                @if (form.controls.companyName.hasError('required')) {
+                  <mat-error>Company name is required.</mat-error>
+                } @else if (form.controls.companyName.hasError('minlength')) {
+                  <mat-error>Company name must be at least 2 characters.</mat-error>
+                }
               </mat-form-field>
 
               <div class="two-col">
@@ -122,26 +127,41 @@ const COUNTRIES: CountryOption[] = [
               <div class="two-col">
                 <mat-form-field appearance="outline">
                   <mat-label>First Name</mat-label>
-                  <input matInput formControlName="firstName" placeholder="Jane" />
+                  <input matInput formControlName="firstName" placeholder="Jane" maxlength="100" />
                   <mat-icon matPrefix class="input-icon">person_outline</mat-icon>
+                  @if (form.controls.firstName.hasError('required')) {
+                    <mat-error>First name is required.</mat-error>
+                  } @else if (form.controls.firstName.hasError('minlength')) {
+                    <mat-error>At least 2 characters.</mat-error>
+                  }
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
                   <mat-label>Last Name</mat-label>
-                  <input matInput formControlName="lastName" placeholder="Doe" />
+                  <input matInput formControlName="lastName" placeholder="Doe" maxlength="100" />
+                  @if (form.controls.lastName.hasError('required')) {
+                    <mat-error>Last name is required.</mat-error>
+                  } @else if (form.controls.lastName.hasError('minlength')) {
+                    <mat-error>At least 2 characters.</mat-error>
+                  }
                 </mat-form-field>
               </div>
 
               <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Admin Work Email</mat-label>
-                <input matInput type="email" formControlName="email" placeholder="jane@company.com" />
+                <input matInput type="email" formControlName="email" placeholder="jane@company.com" maxlength="200" />
                 <mat-icon matPrefix class="input-icon">mail_outline</mat-icon>
+                @if (form.controls.email.hasError('required')) {
+                  <mat-error>Work email is required.</mat-error>
+                } @else if (form.controls.email.hasError('email')) {
+                  <mat-error>Enter a valid email address.</mat-error>
+                }
               </mat-form-field>
 
               <div class="two-col">
                 <mat-form-field appearance="outline">
                   <mat-label>Password (min 6 chars)</mat-label>
-                  <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" />
+                  <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" maxlength="100" />
                   <button
                     mat-icon-button
                     matSuffix
@@ -151,6 +171,11 @@ const COUNTRIES: CountryOption[] = [
                   >
                     <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
                   </button>
+                  @if (form.controls.password.hasError('required')) {
+                    <mat-error>Password is required.</mat-error>
+                  } @else if (form.controls.password.hasError('minlength')) {
+                    <mat-error>Minimum 6 characters.</mat-error>
+                  }
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
@@ -422,13 +447,13 @@ export class RegisterComponent {
 
   readonly form = this.fb.nonNullable.group(
     {
-      companyName: ['', [Validators.required]],
+      companyName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(150)]],
       countryCode: ['IN', [Validators.required]],
       defaultCurrency: ['INR', [Validators.required]],
-      firstName: ['', [Validators.required]],
-      lastName: ['', [Validators.required]],
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
+      firstName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+      lastName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+      email: ['', [Validators.required, Validators.email, Validators.maxLength(200)]],
+      password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(100)]],
       confirmPassword: ['', [Validators.required]],
     },
     { validators: passwordMatchValidator }

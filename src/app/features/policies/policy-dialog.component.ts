@@ -48,8 +48,13 @@ import { AlertService } from '../../core/services/alert.service';
       <form [formGroup]="form" class="dialog-form">
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Policy Name</mat-label>
-          <input matInput formControlName="name" placeholder="Standard Corporate Policy" />
+          <input matInput formControlName="name" placeholder="Standard Corporate Policy" maxlength="120" />
           <mat-icon matPrefix class="form-prefix-icon">description</mat-icon>
+          @if (form.controls.name.hasError('required')) {
+            <mat-error>Policy name is required.</mat-error>
+          } @else if (form.controls.name.hasError('minlength')) {
+            <mat-error>At least 2 characters.</mat-error>
+          }
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
@@ -57,6 +62,9 @@ import { AlertService } from '../../core/services/alert.service';
           <input matInput type="number" formControlName="managerApprovalLimit" min="1" step="1" />
           <mat-icon matPrefix class="form-prefix-icon">supervisor_account</mat-icon>
           <mat-hint>Expenses above this amount require Finance approval</mat-hint>
+          @if (form.controls.managerApprovalLimit.hasError('required') || form.controls.managerApprovalLimit.hasError('min')) {
+            <mat-error>Threshold must be at least 1.</mat-error>
+          }
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
@@ -64,6 +72,9 @@ import { AlertService } from '../../core/services/alert.service';
           <input matInput type="number" formControlName="maxExpenseAmount" min="1" step="1" />
           <mat-icon matPrefix class="form-prefix-icon">block</mat-icon>
           <mat-hint>Expenses exceeding this ceiling cannot be submitted</mat-hint>
+          @if (form.controls.maxExpenseAmount.hasError('required') || form.controls.maxExpenseAmount.hasError('min')) {
+            <mat-error>Ceiling must be at least 1.</mat-error>
+          }
         </mat-form-field>
 
         <div class="checkbox-row">
@@ -172,7 +183,7 @@ export class PolicyDialogComponent {
   readonly error = signal('');
 
   readonly form = this.fb.nonNullable.group({
-    name: [this.existing?.name ?? '', [Validators.required]],
+    name: [this.existing?.name ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
     managerApprovalLimit: [this.existing?.managerApprovalLimit ?? 10000, [Validators.required, Validators.min(1)]],
     requireFinanceAboveLimit: [this.existing?.requireFinanceAboveLimit ?? true],
     maxExpenseAmount: [this.existing?.maxExpenseAmount ?? 200000, [Validators.required, Validators.min(1)]],
@@ -181,10 +192,14 @@ export class PolicyDialogComponent {
   // Save new policy or update active workspace policy limits
   save(): void {
     if (this.form.invalid) return;
+    const payload = this.form.getRawValue();
+    if (payload.managerApprovalLimit > payload.maxExpenseAmount) {
+      this.error.set('Manager Approval Threshold cannot exceed Maximum Expense Ceiling.');
+      return;
+    }
     this.saving.set(true);
     this.error.set('');
 
-    const payload = this.form.getRawValue();
     const req$ = this.existing ? this.service.update(this.existing.id, payload) : this.service.create(payload);
 
     req$.subscribe({

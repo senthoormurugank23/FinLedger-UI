@@ -67,27 +67,42 @@ export interface UserDialogData {
         <div class="two-col">
           <mat-form-field appearance="outline">
             <mat-label>First Name</mat-label>
-            <input matInput formControlName="firstName" placeholder="John" />
+            <input matInput formControlName="firstName" placeholder="John" maxlength="100" />
             <mat-icon matPrefix class="form-prefix-icon">badge</mat-icon>
+            @if (form.controls.firstName.hasError('required')) {
+              <mat-error>First name is required.</mat-error>
+            } @else if (form.controls.firstName.hasError('minlength')) {
+              <mat-error>At least 2 characters.</mat-error>
+            }
           </mat-form-field>
 
           <mat-form-field appearance="outline">
             <mat-label>Last Name</mat-label>
-            <input matInput formControlName="lastName" placeholder="Doe" />
+            <input matInput formControlName="lastName" placeholder="Doe" maxlength="100" />
+            @if (form.controls.lastName.hasError('required')) {
+              <mat-error>Last name is required.</mat-error>
+            } @else if (form.controls.lastName.hasError('minlength')) {
+              <mat-error>At least 2 characters.</mat-error>
+            }
           </mat-form-field>
         </div>
 
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Work Email</mat-label>
-          <input matInput type="email" formControlName="email" placeholder="john@company.com" />
+          <input matInput type="email" formControlName="email" placeholder="john@company.com" maxlength="200" />
           <mat-icon matPrefix class="form-prefix-icon">email</mat-icon>
+          @if (form.controls.email.hasError('required')) {
+            <mat-error>Work email is required.</mat-error>
+          } @else if (form.controls.email.hasError('email')) {
+            <mat-error>Enter a valid email address.</mat-error>
+          }
         </mat-form-field>
 
         @if (!isEdit) {
           <div class="two-col">
             <mat-form-field appearance="outline">
               <mat-label>Password (min 6 chars)</mat-label>
-              <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" />
+              <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" maxlength="100" />
               <button
                 mat-icon-button
                 matSuffix
@@ -97,6 +112,11 @@ export interface UserDialogData {
               >
                 <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
               </button>
+              @if (form.controls.password.hasError('required')) {
+                <mat-error>Password is required.</mat-error>
+              } @else if (form.controls.password.hasError('minlength')) {
+                <mat-error>Minimum 6 characters.</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
@@ -145,14 +165,22 @@ export interface UserDialogData {
         <div class="two-col">
           <mat-form-field appearance="outline">
             <mat-label>Job Title (Optional)</mat-label>
-            <input matInput formControlName="jobTitle" placeholder="Senior Engineer" />
+            <input matInput formControlName="jobTitle" placeholder="Senior Engineer" maxlength="100" />
             <mat-icon matPrefix class="form-prefix-icon">work_outline</mat-icon>
+            @if (form.controls.jobTitle.hasError('maxlength')) {
+              <mat-error>Max 100 characters.</mat-error>
+            }
           </mat-form-field>
 
           <mat-form-field appearance="outline">
             <mat-label>Employee Code (Optional)</mat-label>
-            <input matInput formControlName="employeeCode" placeholder="EMP-042" />
+            <input matInput formControlName="employeeCode" placeholder="EMP-042" maxlength="50" />
             <mat-icon matPrefix class="form-prefix-icon">tag</mat-icon>
+            @if (form.controls.employeeCode.hasError('pattern')) {
+              <mat-error>Letters, numbers, - and _ only.</mat-error>
+            } @else if (form.controls.employeeCode.hasError('maxlength')) {
+              <mat-error>Max 50 characters.</mat-error>
+            }
           </mat-form-field>
         </div>
 
@@ -357,15 +385,15 @@ export class CreateUserDialogComponent {
 
   readonly form = this.fb.group(
     {
-      firstName: [this.data.user?.firstName ?? '', [Validators.required]],
-      lastName: [this.data.user?.lastName ?? '', [Validators.required]],
+      firstName: [this.data.user?.firstName ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+      lastName: [this.data.user?.lastName ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
       email: [
         { value: this.data.user?.email ?? '', disabled: this.isEdit },
-        [Validators.required, Validators.email],
+        [Validators.required, Validators.email, Validators.maxLength(200)],
       ],
       password: [
         '',
-        this.isEdit ? [] : [Validators.required, Validators.minLength(6)],
+        this.isEdit ? [] : [Validators.required, Validators.minLength(6), Validators.maxLength(100)],
       ],
       confirmPassword: ['', this.isEdit ? [] : [Validators.required]],
       roleId: [
@@ -373,8 +401,8 @@ export class CreateUserDialogComponent {
         [Validators.required, Validators.min(1)],
       ],
       departmentId: [this.data.user?.departmentId ?? null],
-      jobTitle: [this.data.user?.jobTitle ?? ''],
-      employeeCode: [this.data.user?.employeeCode ?? ''],
+      jobTitle: [this.data.user?.jobTitle ?? '', [Validators.maxLength(100)]],
+      employeeCode: [this.data.user?.employeeCode ?? '', [Validators.maxLength(50), Validators.pattern(/^[A-Za-z0-9_-]*$/)]],
       managerId: [this.data.user?.managerId ?? null],
       financeReviewerId: [this.data.user?.financeReviewerId ?? null],
     },

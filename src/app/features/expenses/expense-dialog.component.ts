@@ -61,15 +61,25 @@ export interface ExpenseDialogData {
       <form [formGroup]="form" class="dialog-form">
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Expense Title</mat-label>
-          <input matInput formControlName="title" placeholder="Client Lunch / Flight to Mumbai" />
+          <input matInput formControlName="title" placeholder="Client Lunch / Flight to Mumbai" maxlength="150" />
           <mat-icon matPrefix class="form-prefix-icon">title</mat-icon>
+          @if (form.controls.title.hasError('required')) {
+            <mat-error>Expense title is required.</mat-error>
+          } @else if (form.controls.title.hasError('minlength')) {
+            <mat-error>At least 2 characters.</mat-error>
+          }
         </mat-form-field>
 
         <div class="two-col">
           <mat-form-field appearance="outline">
             <mat-label>Merchant / Vendor</mat-label>
-            <input matInput formControlName="merchant" placeholder="IndiGo / Uber / AWS" />
+            <input matInput formControlName="merchant" placeholder="IndiGo / Uber / AWS" maxlength="150" />
             <mat-icon matPrefix class="form-prefix-icon">storefront</mat-icon>
+            @if (form.controls.merchant.hasError('required')) {
+              <mat-error>Merchant is required.</mat-error>
+            } @else if (form.controls.merchant.hasError('minlength')) {
+              <mat-error>At least 2 characters.</mat-error>
+            }
           </mat-form-field>
 
           <mat-form-field appearance="outline">
@@ -99,6 +109,9 @@ export interface ExpenseDialogData {
             <mat-label>Amount ({{ currency() }})</mat-label>
             <input matInput type="number" formControlName="amount" min="0.01" step="0.01" />
             <mat-icon matPrefix class="form-prefix-icon">payments</mat-icon>
+            @if (form.controls.amount.hasError('required') || form.controls.amount.hasError('min')) {
+              <mat-error>Amount must be greater than 0.</mat-error>
+            }
           </mat-form-field>
 
           <mat-form-field appearance="outline">
@@ -315,16 +328,16 @@ export class ExpenseDialogComponent {
   readonly selectedFile = signal<File | null>(null);
 
   readonly form = this.fb.nonNullable.group({
-    title: [this.data.existing?.title ?? '', [Validators.required]],
-    merchant: [this.data.existing?.merchant ?? '', [Validators.required]],
+    title: [this.data.existing?.title ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(150)]],
+    merchant: [this.data.existing?.merchant ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(150)]],
     categoryId: [this.data.existing?.categoryId ?? (this.data.categories[0]?.id ?? 0), [Validators.required, Validators.min(1)]],
     amount: [this.data.existing?.amount ?? 0, [Validators.required, Validators.min(0.01)]],
     expenseDate: [
       this.data.existing ? new Date(this.data.existing.expenseDate) : new Date(),
       [Validators.required],
     ],
-    overLimitReason: [this.data.existing?.overLimitReason ?? ''],
-    description: [this.data.existing?.description ?? ''],
+    overLimitReason: [this.data.existing?.overLimitReason ?? '', [Validators.maxLength(500)]],
+    description: [this.data.existing?.description ?? '', [Validators.maxLength(500)]],
   });
 
   private readonly formValues = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });

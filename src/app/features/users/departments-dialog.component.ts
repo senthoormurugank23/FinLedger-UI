@@ -49,11 +49,19 @@ export interface DepartmentsDialogData {
         <div class="two-col">
           <mat-form-field appearance="outline">
             <mat-label>Department Name</mat-label>
-            <input matInput formControlName="name" placeholder="Engineering" />
+            <input matInput formControlName="name" placeholder="Engineering" maxlength="100" />
+            @if (form.controls.name.hasError('required')) {
+              <mat-error>Department name is required.</mat-error>
+            } @else if (form.controls.name.hasError('minlength')) {
+              <mat-error>At least 2 characters.</mat-error>
+            }
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>Code (Optional)</mat-label>
-            <input matInput formControlName="code" placeholder="ENG" />
+            <input matInput formControlName="code" placeholder="ENG" maxlength="30" />
+            @if (form.controls.code.hasError('pattern')) {
+              <mat-error>Letters, numbers, - and _ only.</mat-error>
+            }
           </mat-form-field>
         </div>
 
@@ -157,8 +165,8 @@ export class DepartmentsDialogComponent implements OnInit {
   );
 
   readonly form = this.fb.group({
-    name: ['', [Validators.required]],
-    code: [''],
+    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+    code: ['', [Validators.maxLength(30), Validators.pattern(/^[A-Za-z0-9_-]*$/)]],
     defaultFinanceUserId: [null as number | null],
   });
 

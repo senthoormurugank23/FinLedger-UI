@@ -80,13 +80,18 @@ import { extractApiError } from '../../../core/models/api-result.model';
             <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
               <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Work Email</mat-label>
-                <input matInput type="email" formControlName="email" placeholder="admin@acme.com" />
+                <input matInput type="email" formControlName="email" placeholder="admin@acme.com" maxlength="200" />
                 <mat-icon matPrefix class="input-icon">mail_outline</mat-icon>
+                @if (form.controls.email.hasError('required')) {
+                  <mat-error>Work email is required.</mat-error>
+                } @else if (form.controls.email.hasError('email')) {
+                  <mat-error>Enter a valid email address.</mat-error>
+                }
               </mat-form-field>
 
               <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Password</mat-label>
-                <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" />
+                <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" maxlength="100" />
                 <mat-icon matPrefix class="input-icon">lock_outline</mat-icon>
                 <button
                   mat-icon-button
@@ -98,6 +103,11 @@ import { extractApiError } from '../../../core/models/api-result.model';
                 >
                   <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
                 </button>
+                @if (form.controls.password.hasError('required')) {
+                  <mat-error>Password is required.</mat-error>
+                } @else if (form.controls.password.hasError('minlength')) {
+                  <mat-error>Password must be at least 6 characters.</mat-error>
+                }
               </mat-form-field>
 
               <button
@@ -332,8 +342,8 @@ export class LoginComponent {
   readonly errorMessage = signal('');
 
   readonly form = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(200)]],
+    password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(100)]],
   });
 
   // Authenticate user credentials and redirect with toast feedback

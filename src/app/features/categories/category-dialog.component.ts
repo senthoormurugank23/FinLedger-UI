@@ -46,19 +46,27 @@ import { AlertService } from '../../core/services/alert.service';
       <form [formGroup]="form" class="dialog-form">
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Category Name</mat-label>
-          <input matInput formControlName="name" placeholder="e.g. Travel / Equipment" />
+          <input matInput formControlName="name" placeholder="e.g. Travel / Equipment" maxlength="100" />
           <mat-icon matPrefix class="form-prefix-icon">label</mat-icon>
+          @if (form.controls.name.hasError('required')) {
+            <mat-error>Category name is required.</mat-error>
+          } @else if (form.controls.name.hasError('minlength')) {
+            <mat-error>At least 2 characters.</mat-error>
+          }
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Max Spend Limit ({{ currency() }}, optional)</mat-label>
           <input matInput type="number" formControlName="maxAmount" placeholder="Leave empty for unlimited" min="0.01" step="0.01" />
           <mat-icon matPrefix class="form-prefix-icon">payments</mat-icon>
+          @if (form.controls.maxAmount.hasError('min')) {
+            <mat-error>Must be greater than 0.</mat-error>
+          }
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Description (Optional)</mat-label>
-          <textarea matInput formControlName="description" rows="2" placeholder="Brief note about what belongs here"></textarea>
+          <textarea matInput formControlName="description" rows="2" placeholder="Brief note about what belongs here" maxlength="250"></textarea>
           <mat-icon matPrefix class="form-prefix-icon">description</mat-icon>
         </mat-form-field>
       </form>
@@ -159,9 +167,9 @@ export class CategoryDialogComponent {
   readonly error = signal('');
 
   readonly form = this.fb.group({
-    name: this.fb.nonNullable.control(this.existing?.name ?? '', [Validators.required]),
+    name: this.fb.nonNullable.control(this.existing?.name ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]),
     maxAmount: this.fb.control<number | null>(this.existing?.maxAmount ?? null, [Validators.min(0.01)]),
-    description: this.fb.nonNullable.control(this.existing?.description ?? ''),
+    description: this.fb.nonNullable.control(this.existing?.description ?? '', [Validators.maxLength(250)]),
   });
 
   // Save new category or update existing category definition
