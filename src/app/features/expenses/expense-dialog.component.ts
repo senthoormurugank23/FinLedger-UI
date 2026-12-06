@@ -10,6 +10,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { extractApiError } from '../../core/models/api-result.model';
@@ -37,6 +38,7 @@ export interface ExpenseDialogData {
     MatDatepickerModule,
     MatButtonModule,
     MatIconModule,
+    MatProgressSpinnerModule,
     MatTooltipModule,
   ],
   template: `
@@ -160,7 +162,7 @@ export interface ExpenseDialogData {
     </mat-dialog-content>
 
     <mat-dialog-actions align="end" class="actions-wrap">
-      <button mat-button mat-dialog-close matTooltip="Close dialog without saving">Cancel</button>
+      <button mat-button mat-dialog-close [disabled]="saving()" matTooltip="Close dialog without saving">Cancel</button>
       <button
         mat-stroked-button
         color="primary"
@@ -169,8 +171,15 @@ export interface ExpenseDialogData {
         matTooltip="Save as Draft to edit or submit later"
         matTooltipPosition="above"
       >
-        <mat-icon>save</mat-icon>
-        Save Draft
+        <span class="btn-inner">
+          @if (savingAction() === 'draft') {
+            <mat-spinner diameter="18" class="btn-spinner" />
+            <span>Saving...</span>
+          } @else {
+            <mat-icon>save</mat-icon>
+            <span>Save Draft</span>
+          }
+        </span>
       </button>
       <button
         mat-flat-button
@@ -181,8 +190,15 @@ export interface ExpenseDialogData {
         matTooltipPosition="above"
         class="submit-dialog-btn"
       >
-        <mat-icon>send</mat-icon>
-        Submit
+        <span class="btn-inner">
+          @if (savingAction() === 'submit') {
+            <mat-spinner diameter="18" class="btn-spinner" />
+            <span>Submitting...</span>
+          } @else {
+            <mat-icon>send</mat-icon>
+            <span>Submit</span>
+          }
+        </span>
       </button>
     </mat-dialog-actions>
   `,
@@ -296,6 +312,14 @@ export interface ExpenseDialogData {
       align-items: center;
       gap: 6px;
     }
+    .btn-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-spinner {
+      display: inline-block;
+    }
     .error-banner {
       background: #fee2e2;
       color: #b91c1c;
@@ -324,6 +348,7 @@ export class ExpenseDialogComponent {
   readonly maxDate = new Date();
   readonly currency = this.auth.currency;
   readonly saving = signal(false);
+  readonly savingAction = signal<'draft' | 'submit' | null>(null);
   readonly error = signal('');
   readonly selectedFile = signal<File | null>(null);
 
@@ -370,6 +395,7 @@ export class ExpenseDialogComponent {
   save(submitNow: boolean): void {
     if (!this.canSave()) return;
     this.saving.set(true);
+    this.savingAction.set(submitNow ? 'submit' : 'draft');
     this.error.set('');
 
     const raw = this.form.getRawValue();
@@ -401,6 +427,7 @@ export class ExpenseDialogComponent {
           this.error.set(failure);
           AlertService.alert('Expense Save Failed', failure, 'error');
           this.saving.set(false);
+          this.savingAction.set(null);
         }
       },
       error: (err: HttpErrorResponse) => {
@@ -408,6 +435,7 @@ export class ExpenseDialogComponent {
         this.error.set(message);
         AlertService.alert('Expense Save Error', message, 'error');
         this.saving.set(false);
+        this.savingAction.set(null);
       },
     });
   }
